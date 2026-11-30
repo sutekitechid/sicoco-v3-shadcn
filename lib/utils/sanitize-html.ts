@@ -13,6 +13,11 @@ type SanitizeHtmlOptions = {
 	[key: string]: unknown
 }
 
+const BLOCKED_INLINE_STYLE_PROPERTIES = new Set([
+	'position',
+	'z-index',
+])
+
 const overridenOptions = {
 	allowedTags: sanitizeHtml.defaults.allowedTags.concat([
 		'h1',
@@ -251,7 +256,7 @@ function splitCssDeclarations(style: string): string[] {
 
 function isUnsafeStyleDeclaration(declaration: string): boolean {
 	const property = declaration.split(':', 1)[0]?.trim().toLowerCase()
-	return property === 'position' || property === 'z-index'
+	return BLOCKED_INLINE_STYLE_PROPERTIES.has(property ?? '')
 }
 
 function getEmbedUrl(url: string) {
