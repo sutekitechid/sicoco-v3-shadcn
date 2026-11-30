@@ -1,5 +1,23 @@
 import sanitizeHtml from 'sanitize-html'
 
+type HtmlAttributes = Record<string, unknown>
+type HtmlTransform = (
+	tagName: string,
+	attribs: HtmlAttributes,
+) => {
+	tagName: string
+	attribs: HtmlAttributes
+}
+type SanitizeHtmlOptions = {
+	transformTags?: Record<string, HtmlTransform | string>
+	[key: string]: unknown
+}
+
+const BLOCKED_INLINE_STYLE_PROPERTIES = new Set([
+	'position',
+	'z-index',
+])
+
 const overridenOptions = {
 	allowedTags: sanitizeHtml.defaults.allowedTags.concat([
 		'h1',
@@ -140,7 +158,105 @@ const overridenOptions = {
 }
 
 export function useSanitizeHtml(html: string, options?: unknown) {
-	return sanitizeHtml(html, options || overridenOptions)
+	const sanitizeOptions = options as SanitizeHtmlOptions | undefined
+	return sanitizeHtml(
+		html,
+		withUnsafeStyleFiltering(sanitizeOptions ?? overridenOptions),
+	)
+}
+
+function withUnsafeStyleFiltering(options: SanitizeHtmlOptions) {
+	const transformTags = options.transformTags ?? {}
+	const transformAllTags = transformTags['*']
+
+	return {
+		...options,
+		transformTags: {
+			...transformTags,
+			'*': (tagName: string, attribs: HtmlAttributes) => {
+				const transformedTag = applyTagTransform(
+					transformAllTags,
+					tagName,
+					attribs,
+				)
+
+				return {
+					...transformedTag,
+					attribs: filterUnsafeStyleProperties(transformedTag.attribs),
+				}
+			},
+		},
+	}
+}
+
+function applyTagTransform(
+	transform: HtmlTransform | string | undefined,
+	tagName: string,
+	attribs: HtmlAttributes,
+) {
+	if (typeof transform === 'function') return transform(tagName, attribs)
+	if (typeof transform === 'string') return { tagName: transform, attribs }
+	return { tagName, attribs }
+}
+
+function filterUnsafeStyleProperties(attribs: HtmlAttributes): HtmlAttributes {
+	const style = attribs.style
+	if (typeof style !== 'string') return attribs
+
+	const filteredStyle = splitCssDeclarations(style)
+		.filter(declaration => !isUnsafeStyleDeclaration(declaration))
+		.join(';')
+		.trim()
+
+	if (filteredStyle) return { ...attribs, style: filteredStyle }
+
+	return Object.fromEntries(
+		Object.entries(attribs).filter(([attribute]) => attribute !== 'style'),
+	)
+}
+
+function splitCssDeclarations(style: string): string[] {
+	const declarations: string[] = []
+	let declarationStart = 0
+	let quote = ''
+	let parenthesesDepth = 0
+
+	for (let index = 0; index < style.length; index++) {
+		const character = style[index]
+
+		if (quote) {
+			if (character === quote && style[index - 1] !== '\\') quote = ''
+			continue
+		}
+
+		if (character === '"' || character === "'") {
+			quote = character
+			continue
+		}
+
+		if (character === '(') {
+			parenthesesDepth++
+			continue
+		}
+
+		if (character === ')') {
+			parenthesesDepth = Math.max(0, parenthesesDepth - 1)
+			continue
+		}
+
+		if (character !== ';' || parenthesesDepth) continue
+
+		declarations.push(style.slice(declarationStart, index))
+		declarationStart = index + 1
+	}
+
+	declarations.push(style.slice(declarationStart))
+	return declarations
+}
+
+function isUnsafeStyleDeclaration(declaration: string): boolean {
+	const property = declaration.split(':', 1)[0]?.trim().toLowerCase()
+	return BLOCKED_INLINE_STYLE_PROPERTIES.has(property ?? '')
 }
 
 function getEmbedUrl(url: string) {
