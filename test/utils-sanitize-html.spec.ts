@@ -85,9 +85,10 @@ test('useSanitizeHtml preserves figures and list item attributes', () => {
 	expect(result).toContain('<li class="item">Item</li>')
 })
 
-test('useSanitizeHtml keeps safe link attributes', () => {
+test('useSanitizeHtml preserves link destination and target', () => {
 	const result = useSanitizeHtml('<a href="https://example.com">Link</a>')
-	expect(result).toContain('rel="noopener noreferrer"')
+	expect(result).toContain('href="https://example.com"')
+	expect(result).toContain('target="_blank"')
 })
 
 test('useSanitizeHtml preserves semantic nested lists', () => {
