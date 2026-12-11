@@ -10,6 +10,42 @@
  */
 @source "../";
 
+/* Quill exports nested lists as semantic HTML rather than editor counters. */
+.sicoco-rich-whitespace {
+	white-space: pre-wrap;
+	tab-size: 4;
+}
+
+p.sicoco-rich-whitespace:empty::before {
+	content: '\00a0';
+}
+
+.sicoco-rich-list {
+	--list-current: var(--list-next, decimal);
+	--list-second: var(--list-next-second, lower-alpha);
+	--list-third: var(--list-next-third, lower-roman);
+	list-style-position: outside;
+	padding-inline-start: 3em;
+}
+
+.sicoco-rich-list > li {
+	--list-next: var(--list-second);
+	--list-next-second: var(--list-third);
+	--list-next-third: var(--list-current);
+}
+
+.sicoco-rich-list li > .sicoco-rich-list {
+	padding-inline-start: 3em;
+}
+
+ol.sicoco-rich-list { list-style-type: var(--list-current); }
+ul.sicoco-rich-list { list-style-type: disc; }
+
+.sicoco-rich-list > li[data-sicoco-list-placeholder] {
+	list-style-type: none;
+	counter-increment: list-item 0;
+}
+
 /*
  * Dark mode driven by `[data-mode="dark"]` attribute (v3 `darkMode: ['selector', '[data-mode="dark"]']`).
  */

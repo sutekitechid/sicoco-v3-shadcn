@@ -1,5 +1,31 @@
 <template>
 	<div class="flex flex-col gap-6 p-4">
+		<section class="space-y-4">
+			<div>
+				<h2 class="text-lg font-semibold">Hasil rich text secara live</h2>
+				<p class="text-sm text-neutral-500">
+					Edit setiap contoh untuk melihat hasil HTML yang telah disanitasi.
+				</p>
+			</div>
+			<div v-for="example in liveExamples" :key="example.title" class="space-y-3">
+				<h3 class="font-semibold">{{ example.title }}</h3>
+				<div class="grid gap-4 lg:grid-cols-2">
+					<div class="min-w-0">
+						<p class="mb-2 text-sm font-medium">Editor</p>
+						<SRichTextEditor v-model="example.content" />
+					</div>
+					<div class="min-w-0">
+						<p class="mb-2 text-sm font-medium">Hasil setelah sanitasi</p>
+						<!-- v-html-sanitized -->
+						<div
+							class="min-h-32 overflow-auto rounded-md border border-neutral-200 p-4 font-[Helvetica,Arial,sans-serif] text-body-md leading-[1.42]"
+							v-html="useSanitizeHtml(example.content)"
+						/>
+					</div>
+				</div>
+			</div>
+		</section>
+
 		<section>
 			<h3 class="font-semibold text-lg mb-3">Default</h3>
 			<p class="text-sm text-neutral-500 mb-2">
@@ -184,12 +210,45 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import Button from '@/components/button/Button.vue'
 import SRichTextEditor from '@/components/rich-editor/RichTextEditor.vue'
 import { DEFAULT_RICH_EDITOR_TOOLBAR_ITEMS, type RichEditorToolbarItem } from '@/components/rich-editor'
 import { FormInput } from '@/components/form-input'
 import { Field } from '@/components/field'
+import { useSanitizeHtml } from '../../lib/utils/sanitize-html'
+
+const liveExamples = reactive([
+	{
+		title: 'Artikel',
+		content: `<h2>Menulis artikel</h2>
+			<p>Gunakan <strong>teks tebal</strong>, <em>teks miring</em>, <u>garis bawah</u>, dan <s>teks dicoret</s>.</p>
+			<p>Rumus: H<sub>2</sub>O dan x<sup>2</sup>. Ini <span style="color: rgb(220, 38, 38)">teks berwarna</span> dan <a href="https://vuejs.org/">tautan</a>.</p>
+			<p class="ql-align-center">Paragraf rata tengah</p>
+			<p class="ql-align-right">Paragraf rata kanan</p>
+			<p class="ql-indent-1">Paragraf dengan satu tingkat indentasi.</p>
+			<p class="ql-indent-2">Paragraf dengan dua tingkat indentasi.</p>
+			<p>Daftar bernomor:</p>
+			<ol><li>Bagian pertama<ol><li>Subbagian<ol><li>Rincian</li></ol></li></ol></li><li>Bagian kedua</li></ol>
+			<p>Daftar bullet:</p>
+			<ul><li>Item pertama</li><li>Item kedua</li></ul>
+			<blockquote>Ini adalah contoh kutipan.</blockquote>
+			<pre>const pesan = 'Halo dunia'</pre>
+			<p>Penutup artikel.</p>`,
+	},
+	{
+		title: 'Daftar',
+		content: '<p>Contoh daftar bertingkat:</p><ol><li>Bagian pertama<ol><li>Subbagian<ol><li>Rincian</li></ol></li></ol></li></ol><ul><li>Daftar bullet</li><li>Item lainnya</li></ul>',
+	},
+	{
+		title: 'Kutipan dan tautan',
+		content: '<blockquote>Contoh kutipan dalam konten rich text.</blockquote><p>Baca dokumentasi <a href="https://vuejs.org/">Vue</a>.</p>',
+	},
+	{
+		title: 'Format teks dan perataan',
+		content: '<h1>Judul utama</h1><h3 class="ql-align-right">Judul rata kanan</h3><p><strong>Tebal</strong>, <em>miring</em>, <u>garis bawah</u>, <s>coret</s>, H<sub>2</sub>O dan x<sup>2</sup>.</p><p class="ql-align-center">Teks rata tengah</p><p class="ql-indent-1">Baris dengan indentasi</p><p></p><pre>Contoh kode</pre>',
+	},
+])
 
 const defaultValue = ref<string>('')
 const disabledValue = ref<string>('')
