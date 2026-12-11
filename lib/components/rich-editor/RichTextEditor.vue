@@ -645,6 +645,10 @@ const slots = useSlots()
 	@apply min-h-28! h-75! overflow-y-auto p-3!;
 }
 
+.ql-editor a {
+	@apply text-primary-500!;
+}
+
 .ql-editor.ql-blank::before {
 	@apply text-neutral-600! not-italic!;
 }

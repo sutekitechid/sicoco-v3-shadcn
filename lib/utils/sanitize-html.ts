@@ -17,6 +17,18 @@ const BLOCKED_INLINE_STYLE_PROPERTIES = new Set([
 	'position',
 	'z-index',
 ])
+const QUILL_ALIGNMENT_CLASS = /^ql-align-(center|right|justify)$/
+const QUILL_INDENT_CLASS = /^ql-indent-[1-8]$/
+
+function headingTransform(className: string): HtmlTransform {
+	return (tagName, attribs) => ({
+		tagName,
+		attribs: {
+			...attribs,
+			class: [attribs.class, className].filter(Boolean).join(' '),
+		},
+	})
+}
 
 const overridenOptions = {
 	allowedTags: sanitizeHtml.defaults.allowedTags.concat([
@@ -42,13 +54,9 @@ const overridenOptions = {
 	]),
 	transformTags: {
 		ol: sanitizeHtml.simpleTransform('ol', {
-			class: 'list-decimal list-inside',
+			class: 'sicoco-rich-list',
 		}),
-		ul: sanitizeHtml.simpleTransform('ul', { class: 'list-disc list-inside' }),
-		li: sanitizeHtml.simpleTransform('li', {
-			class: 'my-0.5',
-		}),
-		figure: sanitizeHtml.simpleTransform('figure'),
+		ul: sanitizeHtml.simpleTransform('ul', { class: 'sicoco-rich-list' }),
 		oembed: (tagName: string, attribs: unknown) => {
 			return {
 				tagName: 'iframe',
@@ -64,39 +72,6 @@ const overridenOptions = {
 				},
 			}
 		},
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		p: (tagName: string, attribs: any) => {
-			const alignmentClasses = [
-				'ql-align-center',
-				'ql-align-right',
-				'ql-align-justify',
-			]
-			const classList = attribs.class?.split(' ') || []
-			const filteredClasses = classList.filter((cls: string) =>
-				alignmentClasses.includes(cls)
-			)
-			const tailwindClasses = filteredClasses.map((cls: string) => {
-				switch (cls) {
-					case 'ql-align-center':
-						return 'text-center'
-					case 'ql-align-right':
-						return 'text-right'
-					case 'ql-align-justify':
-						return 'text-justify'
-					default:
-						return ''
-				}
-			})
-			const defaultClasses = ['text-sm', 'my-2']
-			const mergedClasses = [...defaultClasses, ...tailwindClasses]
-			return {
-				tagName: 'p',
-				attribs: {
-					...attribs,
-					class: mergedClasses.join(' '),
-				},
-			}
-		},
 		table: sanitizeHtml.simpleTransform('table', {
 			class: '!border-collapse border border-main',
 		}),
@@ -106,36 +81,49 @@ const overridenOptions = {
 		td: sanitizeHtml.simpleTransform('td', {
 			class: 'border border-black px-2 py-1 break-all',
 		}),
-		blockquote: sanitizeHtml.simpleTransform('blockquote', {
-			class: 'italic border-l-4 border-main pl-4 text-neutral-900',
-		}),
-		h1: sanitizeHtml.simpleTransform('h1', {
-			class: '!text-heading-xl !font-bold',
-		}),
-		h2: sanitizeHtml.simpleTransform('h2', {
-			class: '!text-heading-lg !font-bold',
-		}),
-		h3: sanitizeHtml.simpleTransform('h3', {
-			class: '!text-heading-md !font-bold',
-		}),
-		h4: sanitizeHtml.simpleTransform('h4', {
-			class: '!text-heading-sm !font-semibold',
-		}),
-		h5: sanitizeHtml.simpleTransform('h5', {
-			class: '!text-title-lg !font-semibold',
-		}),
-		h6: sanitizeHtml.simpleTransform('h6', {
-			class: '!text-title-md !font-semibold',
-		}),
+		blockquote: headingTransform('my-[5px] border-l-4 border-main pl-4'),
+		h1: headingTransform('!text-[2em] !leading-[inherit] !font-bold'),
+		h2: headingTransform('!text-[1.5em] !leading-[inherit] !font-bold'),
+		h3: headingTransform('!text-[1.17em] !leading-[inherit] !font-bold'),
+		h4: headingTransform('!text-[1em] !leading-[inherit] !font-bold'),
+		h5: headingTransform('!text-[0.83em] !leading-[inherit] !font-bold'),
+		h6: headingTransform('!text-[0.67em] !leading-[inherit] !font-bold'),
 		a: sanitizeHtml.simpleTransform('a', {
-			class: 'text-primary-200 hover:text-primary-300 underline',
+			class: 'text-primary-500 hover:text-primary-600 underline',
 			target: '_blank',
 			rel: 'noopener noreferrer',
 		}),
 		pre: sanitizeHtml.simpleTransform('pre', {
 			class:
-				'overflow-x-auto bg-neutral-950 py-[0.1rem] my-2 px-2 rounded-sm text-white dark:text-neutral-500',
+				'my-[5px] overflow-x-auto rounded-sm bg-neutral-950 px-[10px] py-[5px] font-mono text-white whitespace-pre-wrap',
 		}),
+		'*': (tagName: string, attribs: HtmlAttributes) => {
+			let classes = typeof attribs.class === 'string' ? attribs.class.split(/\s+/) : []
+			if (tagName === 'p') {
+				classes = classes.filter(cls =>
+					QUILL_ALIGNMENT_CLASS.test(cls)
+					|| QUILL_INDENT_CLASS.test(cls)
+					|| cls === 'ql-direction-rtl'
+				)
+			}
+			if (classes.includes('ql-align-center')) classes.push('text-center')
+			if (classes.includes('ql-align-right')) classes.push('text-right')
+			if (classes.includes('ql-align-justify')) classes.push('text-justify')
+			if (tagName === 'p') {
+				classes = classes.filter(cls => !QUILL_ALIGNMENT_CLASS.test(cls))
+			}
+			if (['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'].includes(tagName)) {
+				classes.push('sicoco-rich-whitespace')
+				attribs = { ...attribs, class: classes.filter(Boolean).join(' ') }
+			}
+			const indent = classes.find(cls => QUILL_INDENT_CLASS.test(cls))
+			if (!indent) return { tagName, attribs }
+
+			const level = Number(indent.slice(-1))
+			const side = classes.includes('ql-direction-rtl') ? 'right' : 'left'
+			const style = typeof attribs.style === 'string' ? `${attribs.style};` : ''
+			return { tagName, attribs: { ...attribs, style: `${style}padding-${side}:${level * 3}em` } }
+		},
 	},
 	allowedAttributes: {
 		...sanitizeHtml.defaults.allowedAttributes,
@@ -159,10 +147,13 @@ const overridenOptions = {
 
 export function useSanitizeHtml(html: string, options?: unknown) {
 	const sanitizeOptions = options as SanitizeHtmlOptions | undefined
-	return sanitizeHtml(
+	const result = sanitizeHtml(
 		html,
 		withUnsafeStyleFiltering(sanitizeOptions ?? overridenOptions),
 	)
+	if (sanitizeOptions) return result
+	const emptyParentListItem = /(<li(?:\s[^>]*)?>)(?=<(?:ol|ul)(?:\s|>))/g
+	return result.replace(emptyParentListItem, '$1<br />')
 }
 
 function withUnsafeStyleFiltering(options: SanitizeHtmlOptions) {

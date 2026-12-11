@@ -21,6 +21,8 @@ test('useSanitizeHtml preserves h1 through h6 tags', () => {
 	const result = useSanitizeHtml('<h1>Title</h1><h2>Sub</h2>')
 	expect(result).toContain('<h1')
 	expect(result).toContain('<h2')
+	expect(result).toContain('!text-[2em]')
+	expect(result).toContain('!text-[1.5em]')
 })
 
 test('useSanitizeHtml preserves ul and li tags', () => {
@@ -36,12 +38,68 @@ test('useSanitizeHtml preserves ol and li tags', () => {
 
 test('useSanitizeHtml applies tailwind class to ol tags', () => {
 	const result = useSanitizeHtml('<ol><li>Item</li></ol>')
-	expect(result).toContain('list-decimal')
+	expect(result).toContain('sicoco-rich-list')
 })
 
 test('useSanitizeHtml applies tailwind class to ul tags', () => {
 	const result = useSanitizeHtml('<ul><li>Item</li></ul>')
-	expect(result).toContain('list-disc')
+	expect(result).toContain('sicoco-rich-list')
+})
+
+test('useSanitizeHtml preserves Quill paragraph indentation and alignment', () => {
+	const result = useSanitizeHtml('<p class="ql-indent-1">Halo</p><p class="ql-align-right ql-indent-2">Hola</p>')
+	expect(result).toContain('padding-left:3em')
+	expect(result).toContain('padding-left:6em')
+	expect(result).toContain('text-right')
+})
+
+test('useSanitizeHtml filters paragraph classes and keeps RTL indentation', () => {
+	const result = useSanitizeHtml('<p class="other ql-direction-rtl ql-indent-2 ql-align-right">Text</p>')
+	expect(result).not.toContain('other')
+	expect(result).toContain('text-right')
+	expect(result).toContain('padding-right:6em')
+})
+
+test('useSanitizeHtml preserves literal tabs in paragraphs', () => {
+	const result = useSanitizeHtml('<p>Halo\tHola</p>')
+	expect(result).toContain('sicoco-rich-whitespace')
+	expect(result).toContain('Halo\tHola')
+})
+
+test('useSanitizeHtml preserves heading alignment and indentation', () => {
+	const result = useSanitizeHtml('<h3 class="ql-align-right ql-indent-1">Heading</h3>')
+	expect(result).toContain('text-right')
+	expect(result).toContain('padding-left:3em')
+})
+
+test('useSanitizeHtml applies alignment to paragraphs and headings', () => {
+	for (const alignment of ['center', 'right', 'justify']) {
+		const result = useSanitizeHtml(`<p class="ql-align-${alignment}">Text</p><h2 class="ql-align-${alignment}">Heading</h2>`)
+		expect(result.match(new RegExp(`text-${alignment}`, 'g'))).toHaveLength(2)
+	}
+})
+
+test('useSanitizeHtml preserves figures and list item attributes', () => {
+	const result = useSanitizeHtml('<figure class="image"><figcaption>Caption</figcaption></figure><ul><li class="item">Item</li></ul>')
+	expect(result).toContain('<figure class="image">')
+	expect(result).toContain('<li class="item">Item</li>')
+})
+
+test('useSanitizeHtml keeps safe link attributes', () => {
+	const result = useSanitizeHtml('<a href="https://example.com">Link</a>')
+	expect(result).toContain('rel="noopener noreferrer"')
+})
+
+test('useSanitizeHtml preserves semantic nested lists', () => {
+	const result = useSanitizeHtml('<ol><li>One<ol><li>Two<ol><li>Three</li></ol></li></ol></li></ol>')
+	expect(result.match(/class="sicoco-rich-list"/g)).toHaveLength(3)
+	expect(result).toContain('Three')
+})
+
+test('useSanitizeHtml keeps empty parent list items on their own line', () => {
+	const result = useSanitizeHtml('<ol><li><ol><li>hello<ol><li>third</li></ol></li></ol></li></ol>')
+	expect(result).toContain('<li><br /><ol')
+	expect(result).toContain('hello<ol')
 })
 
 test('useSanitizeHtml accepts custom options to override defaults', () => {
