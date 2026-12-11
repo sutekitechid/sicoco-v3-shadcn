@@ -21,8 +21,8 @@ test('useSanitizeHtml preserves h1 through h6 tags', () => {
 	const result = useSanitizeHtml('<h1>Title</h1><h2>Sub</h2>')
 	expect(result).toContain('<h1')
 	expect(result).toContain('<h2')
-	expect(result).toContain('!text-[2em]')
-	expect(result).toContain('!text-[1.5em]')
+	expect(result).toContain('!text-heading-xl')
+	expect(result).toContain('!text-heading-lg')
 })
 
 test('useSanitizeHtml preserves ul and li tags', () => {
