@@ -152,8 +152,8 @@ export function useSanitizeHtml(html: string, options?: unknown) {
 		withUnsafeStyleFiltering(sanitizeOptions ?? overridenOptions),
 	)
 	if (sanitizeOptions) return result
-	const emptyParentListItem = /(<li(?:\s[^>]*)?>)(?=<(?:ol|ul)(?:\s|>))/g
-	return result.replace(emptyParentListItem, '$1<br />')
+	const emptyParentListItem = /<li(?=(?:\s[^>]*)?>\s*<(?:ol|ul)(?:\s|>))/g
+	return result.replace(emptyParentListItem, '<li data-sicoco-list-placeholder')
 }
 
 function withUnsafeStyleFiltering(options: SanitizeHtmlOptions) {

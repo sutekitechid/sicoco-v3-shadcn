@@ -97,10 +97,16 @@ test('useSanitizeHtml preserves semantic nested lists', () => {
 	expect(result).toContain('Three')
 })
 
-test('useSanitizeHtml keeps empty parent list items on their own line', () => {
+test('useSanitizeHtml marks structural parent list items without adding lines', () => {
 	const result = useSanitizeHtml('<ol><li><ol><li>hello<ol><li>third</li></ol></li></ol></li></ol>')
-	expect(result).toContain('<li><br /><ol')
+	expect(result).toContain('<li data-sicoco-list-placeholder><ol')
 	expect(result).toContain('hello<ol')
+	expect(result).not.toContain('<br')
+})
+
+test('useSanitizeHtml preserves attributes on structural parent list items', () => {
+	const result = useSanitizeHtml('<ol><li class="existing"><ul><li>Item</li></ul></li></ol>')
+	expect(result).toContain('<li data-sicoco-list-placeholder class="existing"><ul')
 })
 
 test('useSanitizeHtml accepts custom options to override defaults', () => {

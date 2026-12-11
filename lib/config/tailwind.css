@@ -21,21 +21,30 @@ p.sicoco-rich-whitespace:empty::before {
 }
 
 .sicoco-rich-list {
+	--list-current: var(--list-next, decimal);
+	--list-second: var(--list-next-second, lower-alpha);
+	--list-third: var(--list-next-third, lower-roman);
 	list-style-position: outside;
 	padding-inline-start: 3em;
+}
+
+.sicoco-rich-list > li {
+	--list-next: var(--list-second);
+	--list-next-second: var(--list-third);
+	--list-next-third: var(--list-current);
 }
 
 .sicoco-rich-list li > .sicoco-rich-list {
 	padding-inline-start: 3em;
 }
 
-ol.sicoco-rich-list { list-style-type: decimal; }
+ol.sicoco-rich-list { list-style-type: var(--list-current); }
 ul.sicoco-rich-list { list-style-type: disc; }
-ol.sicoco-rich-list ol.sicoco-rich-list { list-style-type: lower-alpha; }
-ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list { list-style-type: lower-roman; }
-ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list { list-style-type: decimal; }
-ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list { list-style-type: lower-alpha; }
-ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list ol.sicoco-rich-list { list-style-type: lower-roman; }
+
+.sicoco-rich-list > li[data-sicoco-list-placeholder] {
+	list-style-type: none;
+	counter-increment: list-item 0;
+}
 
 /*
  * Dark mode driven by `[data-mode="dark"]` attribute (v3 `darkMode: ['selector', '[data-mode="dark"]']`).
