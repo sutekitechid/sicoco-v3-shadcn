@@ -596,6 +596,55 @@
 			<section
 				class="rounded-lg border border-main bg-white p-5 shadow-sm dark:bg-neutral-100"
 			>
+				<h2 class="text-base font-semibold text-main">
+					Single Value dari Page Lain
+				</h2>
+				<p class="mt-1 text-sm text-neutral-500">
+					Nilai awal <code>user-4</code> berasal dari page 2, sementara daftar
+					aktif adalah page 1. <code>valueFormatter</code> menjaga nama user tetap
+					terlihat.
+				</p>
+				<div class="mt-4 flex gap-2">
+					<Button
+						size="sm"
+						:variant="paginatedPage === 1 ? 'primary' : 'neutral'"
+						@click="setPaginatedPage(1)"
+					>
+						Page 1
+					</Button>
+					<Button
+						size="sm"
+						:variant="paginatedPage === 2 ? 'primary' : 'neutral'"
+						@click="setPaginatedPage(2)"
+					>
+						Page 2
+					</Button>
+				</div>
+				<Dropdown
+					v-model="paginatedUserId"
+					searchable
+					class="mt-3"
+					placeholder="Pilih user"
+					:value-formatter="formatPaginatedUser"
+					@typing="paginatedSearchQuery = $event"
+				>
+					<DropdownItem
+						v-for="user in visiblePaginatedUsers"
+						:key="user.id"
+						:value="user.id"
+					>
+						{{ user.name }}
+					</DropdownItem>
+				</Dropdown>
+				<p class="mt-3 text-xs text-neutral-500">
+					Page aktif: {{ paginatedPage }} · Model value:
+					<span class="font-medium text-main">{{ paginatedUserId }}</span>
+				</p>
+			</section>
+
+			<section
+				class="rounded-lg border border-main bg-white p-5 shadow-sm dark:bg-neutral-100"
+			>
 				<h2 class="text-base font-semibold text-main">Disabled</h2>
 				<p class="mt-1 text-sm text-neutral-500">
 					Dropdown yang dinonaktifkan tetap menampilkan nilai terpilih, tetapi
@@ -632,6 +681,12 @@ const coffees = [
 	{ label: 'Americano', value: 'Americano' },
 	{ label: 'Mocha', value: 'Mocha' },
 	{ label: 'Flat White', value: 'Flat White' },
+]
+const paginatedUsers = [
+	{ id: 'user-1', name: 'Andi Wijaya', page: 1 },
+	{ id: 'user-2', name: 'Bunga Permata', page: 1 },
+	{ id: 'user-3', name: 'Cahyo Pratama', page: 2 },
+	{ id: 'user-4', name: 'Dewi Lestari', page: 2 },
 ]
 const largeNestedCategories = Array.from({ length: 5 }, (_, categoryIndex) => ({
 	label: `Kategori ${categoryIndex + 1}`,
@@ -781,6 +836,9 @@ const searchableValue = ref('')
 const searchableQuery = ref('')
 const backendSearchValues = ref<string[]>([])
 const coffeeFiltered = ref(coffees)
+const paginatedUserId = ref('user-4')
+const paginatedPage = ref(1)
+const paginatedSearchQuery = ref('')
 const customTriggerValue = ref('')
 const customSearch = ref('')
 const emptyStateValue = ref('')
@@ -788,6 +846,14 @@ const disabledValue = ref('Cappuccino')
 
 const filteredCoffees = computed(() => filterCoffees(searchableQuery.value))
 const customFilteredCoffees = computed(() => filterCoffees(customSearch.value))
+const visiblePaginatedUsers = computed(() => {
+	const query = paginatedSearchQuery.value.trim().toLowerCase()
+	return paginatedUsers.filter(user => {
+		if (user.page !== paginatedPage.value) return false
+		if (!query) return true
+		return user.name.toLowerCase().includes(query)
+	})
+})
 const filteredNestedCoffeeOptions = computed(() =>
 	filterNestedCoffeeOptions(nestedCoffeeOptions, nestedSearchQuery.value),
 )
@@ -805,6 +871,14 @@ function filterSearch(value: string) {
 
 function filterBackendSearch(value: string) {
 	coffeeFiltered.value = filterCoffees(value)
+}
+
+function formatPaginatedUser(value: Option): string {
+	return paginatedUsers.find(user => user.id === value)?.name ?? String(value)
+}
+
+function setPaginatedPage(page: number) {
+	paginatedPage.value = page
 }
 
 function handleResetMultiple() {
