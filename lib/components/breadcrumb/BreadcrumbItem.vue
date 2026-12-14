@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 /**
  * BreadcrumbItem component is used to add a breadcrumb item.
- * Hide the item except the first and last 2 item.
  * @slot default - Content to be displayed inside the item
  *
  * @props class - Additional classes
@@ -14,7 +13,6 @@
 import type { HTMLAttributes } from 'vue'
 import { cn } from '../../utils/tw-merge'
 import { BreadcrumbLink, BreadcrumbSeparator, breadcrumbItemVariant } from '.'
-import { isMobile } from '../../utils/viewport'
 
 const props = defineProps<{
 	class?: HTMLAttributes['class']
@@ -31,15 +29,13 @@ const props = defineProps<{
 			cn(
 				'group',
 				'text-label-md',
-				'group inline-flex items-center gap-2',
+				'group inline-flex shrink-0 items-center gap-2',
 				'transition-colors text-main dark:text-neutral-500 last:cursor-default last:text-disabled last:hover:text-disabled dark:last:text-disabled dark:last:hover:text-disabled',
 				// Force descendant <a> to keep neutral color (overrides link's text-primary-default).
 				// Uses descendant combinator (_) so the link's own color rules are overridden
 				// when this BreadcrumbItem is the :last-child. The hover variant targets
 				// the <a> element specifically via the descendant combinator.
 				'[&:last-child_a]:text-disabled [&:last-child_a:hover]:text-disabled dark:[&:last-child_a]:text-disabled',
-				isMobile() &&
-					'nth-[n]:not-first:not-nth-last-2:not-last:hidden',
 				props.class,
 			)
 		"
