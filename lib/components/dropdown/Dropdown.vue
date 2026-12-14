@@ -67,6 +67,7 @@ import isEqual from 'lodash/isEqual'
  * @property {boolean} [pending] - Indicates if there is a pending operation (e.g., API call) related to the dropdown.
  * @property {boolean} [scrollable] - Enables scrollable behavior if there are many options.
  * @property {'sm' | 'md' | 'lg'} [size='md'] - The size of the dropdown trigger.
+ * @property {(value: Option) => string} [valueFormatter] - Formats the selected value in single-select mode.
  *
  */
 export interface Props {
@@ -97,6 +98,7 @@ export interface Props {
 	size?: ButtonVariants['size']
 	maxSelectedLabels?: number
 	keepParentUnchecked?: boolean
+	valueFormatter?: (value: Option) => string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -306,6 +308,15 @@ const hasOptions = computed(() => {
 	return options.value && options.value.length > 0
 })
 
+const hasModelValue = computed(() => {
+	if (Array.isArray(props.modelValue)) return props.modelValue.length > 0
+	return (
+		props.modelValue !== undefined &&
+		props.modelValue !== null &&
+		props.modelValue !== ''
+	)
+})
+
 /**
  * Checks if the current modelValue matches any of the options.
  * @returns {boolean}
@@ -422,6 +433,14 @@ function setSelectedElement(payload: Pick<HTMLElement, 'innerHTML'> | null) {
  * If the element was not set by clicking an item, it finds the element based on the model value.
  */
 async function findAndSetSelectedElement() {
+	if (!hasModelValue.value) {
+		setSelectedElement({ innerHTML: props.placeholder ?? '' })
+		return
+	}
+	if (!isMultipleSelect.value && props.valueFormatter) {
+		selectedElement.value = props.valueFormatter(props.modelValue)
+		return
+	}
 	await nextTick()
 	const selectedParent = registeredOptions.value.find(
 		option =>
@@ -435,13 +454,10 @@ async function findAndSetSelectedElement() {
 	const element = findElementByValue()
 	if (element) {
 		setSelectedElement({ innerHTML: element.innerHTML })
-	} else if (props.modelValue) {
-		/**
-		 * If the element is not found but there is a model value,
-		 * set the selected element to the stringified model value.
-		 */
-	} else {
-		setSelectedElement({ innerHTML: props.placeholder ?? '' })
+		return
+	}
+	if (!isMultipleSelect.value) {
+		selectedElement.value = getFallbackValueLabel(props.modelValue)
 	}
 }
 
@@ -474,9 +490,14 @@ const selectedOption = computed(() => {
 		props.modelValue.length > 0
 	) {
 		return getSelectedMultipleLabel()
-	} else if (!isSelected.value) {
+	}
+	if (!hasModelValue.value) {
 		return props.placeholder || 'Select options..'
 	}
+	if (!isMultipleSelect.value && props.valueFormatter) {
+		return props.valueFormatter(props.modelValue)
+	}
+	if (!isSelected.value) return getFallbackValueLabel(props.modelValue)
 	return props.modelValue
 })
 
@@ -731,6 +752,31 @@ function getItemLabel(item: Option): string {
 	)
 }
 
+function getFallbackValueLabel(value: Option): string {
+	if (value && !Array.isArray(value) && typeof value === 'object') {
+		const label = value[props.keyLabel]
+		if (
+			typeof label === 'string' ||
+			typeof label === 'number' ||
+			typeof label === 'boolean'
+		) {
+			return String(label)
+		}
+	}
+	if (
+		typeof value === 'string' ||
+		typeof value === 'number' ||
+		typeof value === 'boolean'
+	) {
+		return String(value)
+	}
+	try {
+		return JSON.stringify(value) ?? String(value)
+	} catch {
+		return String(value)
+	}
+}
+
 function getOptionKey(option: Option): string {
 	return getDropdownOptionKey(option)
 }
@@ -830,7 +876,7 @@ watch(
  * Updates the dropdown options and manages the select all state based on the provided dropdown group items.
  */
 watch(
-	[options, listItemDropdownRef],
+	[options, listItemDropdownRef, () => props.valueFormatter, () => props.keyLabel],
 	() => {
 		findAndSetSelectedElement()
 	},
@@ -1013,7 +1059,7 @@ defineExpose({
 													v-else-if="selectedElement"
 													:class="[
 														'min-w-0 truncate',
-														!isSelected && 'text-placeholder',
+														!hasModelValue && 'text-placeholder',
 													]"
 													v-html="sanitizeHtml(selectedElement)"
 												/>
@@ -1021,7 +1067,7 @@ defineExpose({
 													v-else
 													:class="[
 														'min-w-0 truncate',
-														!isSelected && 'text-placeholder',
+														!hasModelValue && 'text-placeholder',
 													]"
 												>
 													{{ selectedOption }}

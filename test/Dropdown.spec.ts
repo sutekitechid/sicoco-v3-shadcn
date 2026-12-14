@@ -77,6 +77,103 @@ it('should render placeholder correctly on trigger button', () => {
 	expect(wrapper.html()).toContain(placeholderText)
 })
 
+test('renders the placeholder for an empty string value', async () => {
+	const wrapper = mount(Dropdown, {
+		props: {
+			modelValue: '',
+			placeholder: 'Select an option',
+		},
+	})
+
+	await flushPromises()
+
+	expect(wrapper.find('.dropdown__dropdown-trigger').text()).toContain(
+		'Select an option',
+	)
+})
+
+test('renders the placeholder for an empty multiple value', async () => {
+	const wrapper = mount(Dropdown, {
+		props: {
+			modelValue: [],
+			multiple: true,
+			placeholder: 'Select options',
+		},
+	})
+
+	await flushPromises()
+
+	const trigger = wrapper.find('.dropdown__dropdown-trigger')
+	expect(trigger.text()).toContain('Select options')
+	expect(trigger.text()).not.toContain('[]')
+})
+
+test.each([
+	{ modelValue: 'off-page-id', expected: 'off-page-id' },
+	{ modelValue: 0, expected: '0' },
+	{ modelValue: false, expected: 'false' },
+])(
+	'renders an off-page single value without an available option: $modelValue',
+	async ({ modelValue, expected }) => {
+		const wrapper = mount(Dropdown, {
+			props: { modelValue, placeholder: 'Select an option' },
+		})
+
+		await flushPromises()
+
+		expect(wrapper.find('.dropdown__dropdown-trigger').text()).toContain(expected)
+		expect(wrapper.find('.dropdown__dropdown-trigger').text()).not.toContain(
+			'Select an option',
+		)
+	},
+)
+
+test('uses keyLabel for an off-page object value', async () => {
+	const wrapper = mount(Dropdown, {
+		props: {
+			modelValue: { id: 42, name: 'Off-page user' },
+			keyLabel: 'name',
+		},
+	})
+
+	await flushPromises()
+
+	expect(wrapper.find('.dropdown__dropdown-trigger').text()).toContain(
+		'Off-page user',
+	)
+})
+
+test('stringifies an off-page object when keyLabel is unavailable', async () => {
+	const wrapper = mount(Dropdown, {
+		props: { modelValue: { id: 42, title: 'Off-page user' } },
+	})
+
+	await flushPromises()
+
+	expect(wrapper.find('.dropdown__dropdown-trigger').text()).toContain(
+		'{"id":42,"title":"Off-page user"}',
+	)
+})
+
+test('uses valueFormatter before the rendered option label', async () => {
+	const wrapper = mount(Dropdown, {
+		props: {
+			modelValue: 42,
+			valueFormatter: value => `User ${value}`,
+		},
+		slots: {
+			default: '<DropdownItem :value="42">Rendered option label</DropdownItem>',
+		},
+		global: { components: { DropdownItem } },
+	})
+
+	await flushPromises()
+
+	const trigger = wrapper.find('.dropdown__dropdown-trigger')
+	expect(trigger.text()).toContain('User 42')
+	expect(trigger.text()).not.toContain('Rendered option label')
+})
+
 test('should render slot', async () => {
 	const wrapper = mount(Dropdown, {
 		props: {
