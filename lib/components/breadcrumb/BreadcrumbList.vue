@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 /**
  * BreadcrumbList component is a wrapper for BreadcrumbEllipsis and BreadcrumbSeparator components.
- * When there are more than the viewport-specific threshold, an ellipsis button is shown in place
+ * On tablet and desktop, when there are more than five items, an ellipsis is shown in place
  * of the collapsed middle items. Clicking the ellipsis expands all items inline with a fade
  * transition.
  * @slot default - BreadcrumbItem components
@@ -17,10 +17,11 @@
  * </BreadcrumbList>
  */
 import { HTMLAttributes, h, computed, ref, type VNode } from 'vue'
+import { useWindowSize } from '@vueuse/core'
 import { cn } from '../../utils/tw-merge'
 import { BreadcrumbSeparator, BreadcrumbEllipsis } from '.'
 import { isFragment } from '../../utils/vnode'
-import { isMobile } from '../../utils/viewport'
+import { Breakpoint } from '../../utils/viewport'
 
 const props = defineProps<{
 	class?: HTMLAttributes['class']
@@ -31,6 +32,7 @@ const slots = defineSlots()
 const computedDefaultSlot = computed(() => slots.default?.() ?? [])
 
 const isExpanded = ref(false)
+const { width } = useWindowSize()
 
 type Item = {
 	vnode: ReturnType<typeof h>
@@ -49,8 +51,7 @@ const SEPARATOR_KEY = 'separator'
 const breadcrumbItems = computed<Item[]>(() => {
 	const slotChildren = computedDefaultSlot.value[0]?.children
 	const children = generateChildren(Array.isArray(slotChildren) ? slotChildren : [])
-	const threshold = isMobile() ? 3 : 4
-	const exceedsThreshold = children.length > threshold
+	const exceedsThreshold = width.value >= Breakpoint.MD && children.length > 5
 
 	if (!exceedsThreshold || isExpanded.value) {
 		return children.map((c, i) => ({ vnode: c, key: i }))
@@ -99,7 +100,7 @@ function generateChildren(children: VNode[]): VNode[] {
 		name="breadcrumb"
 		:class="
 			cn(
-				'relative flex flex-wrap items-center gap-1.5 break-words sm:gap-2.5 min-h-7',
+				'relative flex min-w-0 items-center gap-1.5 overflow-x-auto whitespace-nowrap sm:gap-2.5 min-h-7',
 				props.class
 			)
 		"

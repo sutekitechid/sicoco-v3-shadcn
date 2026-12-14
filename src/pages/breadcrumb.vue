@@ -13,11 +13,11 @@
 		</section>
 
 		<section>
-			<h3 class="font-semibold text-lg mb-3">&gt; 6 Items (auto ellipsis)</h3>
+			<h3 class="font-semibold text-lg mb-3">6+ Items (auto ellipsis)</h3>
 			<p class="text-sm text-neutral-500 mb-2">
-				Ketika item lebih dari threshold (4 di desktop, 3 di mobile), item
-				tengah akan otomatis ter-collapse menjadi ellipsis interaktif. Klik
-				ellipsis untuk expand.
+				Di tablet dan desktop, lebih dari 5 item akan menampilkan ellipsis
+				interaktif. Di mobile semua item ditampilkan. Scroll horizontal jika
+				breadcrumb terlalu panjang.
 			</p>
 			<Breadcrumb data-cy="breadcrumb-long" data-testid="breadcrumb-long">
 				<BreadcrumbItem to="/">
