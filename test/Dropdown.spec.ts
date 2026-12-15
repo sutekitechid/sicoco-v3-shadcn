@@ -1437,6 +1437,137 @@ test('should hide the checkbox and prevent selection for a non-selectable nested
 	])
 })
 
+test('should allow deselecting the only child of a non-selectable parent', async () => {
+	const wrapper = mount(Dropdown, {
+		props: { modelValue: [], multiple: true, keepParentUnchecked: true },
+		slots: {
+			default: `
+				<DropdownItem label="Group" :selectable="false">
+					<DropdownItem value="child">Child</DropdownItem>
+				</DropdownItem>
+			`,
+		},
+		global: { components: { DropdownItem, Checkbox } },
+	})
+
+	await wrapper.find('.dropdown__dropdown-trigger').trigger('click')
+	await flushPromises()
+	const [parent, child] = wrapper.findAllComponents(DropdownItem)
+	expect(parent.find(':scope > .flex').findComponent(Checkbox).exists()).toBe(false)
+	await parent.trigger('click')
+	expect(wrapper.emitted('update:modelValue')).toBeFalsy()
+	await child.trigger('click')
+	expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['child']])
+	expect(child.findComponent(Checkbox).props('disabled')).toBe(false)
+	await child.trigger('click')
+	expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[]])
+})
+
+test('should allow deselecting one child when all children of a non-selectable parent are selected', async () => {
+	const wrapper = mount(Dropdown, {
+		props: { modelValue: [], multiple: true, keepParentUnchecked: true },
+		slots: {
+			default: `
+				<DropdownItem label="Group" :selectable="false">
+					<DropdownItem value="child-1">Child 1</DropdownItem>
+					<DropdownItem value="child-2">Child 2</DropdownItem>
+				</DropdownItem>
+			`,
+		},
+		global: { components: { DropdownItem, Checkbox } },
+	})
+
+	await wrapper.find('.dropdown__dropdown-trigger').trigger('click')
+	await flushPromises()
+	const [, first, second] = wrapper.findAllComponents(DropdownItem)
+	await first.trigger('click')
+	await second.trigger('click')
+	expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['child-1', 'child-2']])
+	expect(first.findComponent(Checkbox).props('disabled')).toBe(false)
+	await first.trigger('click')
+	expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['child-2']])
+})
+
+test('should keep children locked when a selectable parent is selected', async () => {
+	const wrapper = mount(Dropdown, {
+		props: { modelValue: [], multiple: true, keepParentUnchecked: true },
+		slots: {
+			default: `
+				<DropdownItem value="parent" label="Parent">
+					<DropdownItem value="child">Child</DropdownItem>
+				</DropdownItem>
+			`,
+		},
+		global: { components: { DropdownItem, Checkbox } },
+	})
+
+	await wrapper.find('.dropdown__dropdown-trigger').trigger('click')
+	await flushPromises()
+	const [parent, child] = wrapper.findAllComponents(DropdownItem)
+	await parent.trigger('click')
+	expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['parent']])
+	await wrapper.setProps({ modelValue: ['parent'] })
+	await flushPromises()
+	expect(child.findComponent(Checkbox).props('disabled')).toBe(true)
+	await child.trigger('click')
+	expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
+})
+
+test('should keep an explicitly disabled child unselectable under a non-selectable parent', async () => {
+	const wrapper = mount(Dropdown, {
+		props: { modelValue: [], multiple: true, keepParentUnchecked: true },
+		slots: {
+			default: `
+				<DropdownItem label="Group" :selectable="false">
+					<DropdownItem value="child" disabled>Child</DropdownItem>
+				</DropdownItem>
+			`,
+		},
+		global: { components: { DropdownItem, Checkbox } },
+	})
+
+	await wrapper.find('.dropdown__dropdown-trigger').trigger('click')
+	await flushPromises()
+	const child = wrapper.findAllComponents(DropdownItem)[1]
+	expect(child.findComponent(Checkbox).props('disabled')).toBe(true)
+	await child.trigger('click')
+	expect(wrapper.emitted('update:modelValue')).toBeFalsy()
+})
+
+test('should pass ancestor locks through non-selectable parents without deriving locks from their children', async () => {
+	const wrapper = mount(Dropdown, {
+		props: { modelValue: [], multiple: true, keepParentUnchecked: true },
+		slots: {
+			default: `
+				<DropdownItem value="root" label="Root">
+					<DropdownItem label="Group" :selectable="false">
+						<DropdownItem label="Subgroup" :selectable="false">
+							<DropdownItem value="child">Child</DropdownItem>
+						</DropdownItem>
+					</DropdownItem>
+				</DropdownItem>
+			`,
+		},
+		global: { components: { DropdownItem, Checkbox } },
+	})
+
+	await wrapper.find('.dropdown__dropdown-trigger').trigger('click')
+	await flushPromises()
+	const [root, , , child] = wrapper.findAllComponents(DropdownItem)
+	await child.trigger('click')
+	expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['child']])
+	expect(child.findComponent(Checkbox).props('disabled')).toBe(false)
+	await child.trigger('click')
+	expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[]])
+	await root.trigger('click')
+	expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['root']])
+	await wrapper.setProps({ modelValue: ['root'] })
+	await flushPromises()
+	expect(child.findComponent(Checkbox).props('disabled')).toBe(true)
+	await child.trigger('click')
+	expect(wrapper.emitted('update:modelValue')).toHaveLength(3)
+})
+
 test('should keep a nested parent unchecked when selecting a child in parent selection mode', async () => {
 	const wrapper = mount(Dropdown, {
 		props: {

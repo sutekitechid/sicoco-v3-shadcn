@@ -207,6 +207,39 @@
 				class="rounded-lg border border-main bg-white p-5 shadow-sm dark:bg-neutral-100"
 			>
 				<h2 class="text-base font-semibold text-main">
+					Hierarki Unit Non-selectable Parent
+				</h2>
+				<p class="mt-1 text-sm text-neutral-500">
+					Buka kelompok untuk memilih unit. Memilih Jangan akan mengunci Dipakelah.
+				</p>
+				<Dropdown
+					v-model="nonSelectableUnitValues"
+					multiple
+					keep-parent-unchecked
+					class="mt-4"
+					placeholder="Pilih unit"
+				>
+					<DropdownItem label="Astaga Jangan Dipake" :selectable="false">
+						<DropdownItem label="Dipake" :selectable="false">
+							<DropdownItem value="Janganlah">Janganlah</DropdownItem>
+						</DropdownItem>
+						<DropdownItem value="Jangan" label="Jangan">
+							<DropdownItem value="Dipakelah">Dipakelah</DropdownItem>
+						</DropdownItem>
+					</DropdownItem>
+				</Dropdown>
+				<p class="mt-3 text-xs text-neutral-500">
+					Terpilih:
+					<span class="font-medium text-main">{{
+						nonSelectableUnitValues.join(', ') || '-'
+					}}</span>
+				</p>
+			</section>
+
+			<section
+				class="rounded-lg border border-main bg-white p-5 shadow-sm dark:bg-neutral-100"
+			>
+				<h2 class="text-base font-semibold text-main">
 					Nested Multiple Non-selectable Parent
 				</h2>
 				<p class="mt-1 text-sm text-neutral-500">
@@ -823,6 +856,7 @@ const nestedValues = ref<string[]>([])
 const selectedApiUnits = ref<typeof dropdownUnitsResponse.data>([])
 const largeNestedValues = ref<string[]>([])
 const nestedParentValues = ref<string[]>([])
+const nonSelectableUnitValues = ref<string[]>([])
 const nonSelectableNestedValues = ref<string[]>([])
 const selectedUnits = ref<Unit[]>([{
 				id: 'faculty-b-program-1',
