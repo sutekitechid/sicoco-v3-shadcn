@@ -192,7 +192,9 @@ const nestedItem: NestedDropdownItem = { getLeafOptions, getSelectableOptions }
 provide<DropdownItemParent>('dropdownItemParent', {
 	registerChild,
 	unregisterChild,
-	isChecked: isVisuallySelected,
+	isChecked: computed(
+		() => isSelectedByParent.value || (isSelectable.value && isVisuallySelected.value),
+	),
 })
 provide('dropdownItemLabelStart', labelStart)
 
