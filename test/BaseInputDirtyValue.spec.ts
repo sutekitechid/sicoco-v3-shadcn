@@ -14,6 +14,7 @@ test('uses dirtyValue for form dirty tracking while modelValue remains independe
 					default: () => h(BaseInput, {
 						modelValue: 'Initial content',
 						dirtyValue: dirtyValue.value,
+						validationRules: { modelValue: {} },
 					}),
 				}),
 				h('span', { 'data-form-dirty': formDirty.value }),
