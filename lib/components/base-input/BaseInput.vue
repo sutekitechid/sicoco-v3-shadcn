@@ -70,6 +70,10 @@ const props = defineProps({
 		type: [String, Number, Boolean, Object, Array, File],
 		default: undefined,
 	},
+	dirtyValue: {
+		type: [String, Number, Boolean, Object, Array, File],
+		default: undefined,
+	},
 	validationRules: {
 		type: Object,
 		default: () => ({}),
@@ -84,6 +88,7 @@ const props = defineProps({
 const slots = useSlots()
 
 const modelValue = computed(() => props.modelValue)
+const dirtyValue = computed(() => props.dirtyValue ?? modelValue.value)
 const validationRules = computed(() => props.validationRules)
 
 // Initialize vuelidate instance once
@@ -161,11 +166,11 @@ const initialValue = ref<
 >(undefined)
 
 function isDirty(): boolean {
-	return !isEqual(modelValue.value, initialValue.value)
+	return !isEqual(dirtyValue.value, initialValue.value)
 }
 
 function captureInitialValue() {
-	initialValue.value = cloneDeep(modelValue.value)
+	initialValue.value = cloneDeep(dirtyValue.value)
 }
 
 function registerInputDirtyChecker() {
@@ -248,7 +253,7 @@ watch(
 
 // Watch modelValue changes to notify dirty state
 watch(
-	modelValue,
+	dirtyValue,
 	() => {
 		notifyDirtyChange?.()
 	},

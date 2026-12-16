@@ -369,6 +369,7 @@ const slots = useSlots()
 <template>
 	<BaseInput
 		:model-value="contentText"
+		:dirty-value="modelValue"
 		:validation-rules="rules"
 		:use-validation="useValidation"
 		:focus-function="() => quill.value?.focus()"
