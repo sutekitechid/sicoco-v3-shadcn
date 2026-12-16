@@ -12,6 +12,23 @@
 			<section
 				class="rounded-lg border border-main bg-white p-5 shadow-sm dark:bg-neutral-100"
 			>
+				<h2 class="text-base font-semibold text-main">Konten Kustom</h2>
+				<p class="mt-1 text-sm text-neutral-500">
+					Dropdown dengan konten div tanpa DropdownItem.
+				</p>
+				<Dropdown class="mt-4" placeholder="Lihat informasi kopi" append-to-body>
+					<div class="p-4 text-sm text-main">
+						<p class="font-semibold">Kopi pilihan hari ini</p>
+						<p class="mt-1 text-neutral-500">
+							Nikmati kopi yang baru diseduh setiap hari.
+						</p>
+					</div>
+				</Dropdown>
+			</section>
+
+			<section
+				class="rounded-lg border border-main bg-white p-5 shadow-sm dark:bg-neutral-100"
+			>
 				<h2 class="text-base font-semibold text-main">Locked Selected Item</h2>
 				<p class="mt-1 text-sm text-neutral-500">
 					Unit yang disabled tidak menampilkan ikon remove, sementara unit lain

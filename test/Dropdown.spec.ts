@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { computed, defineComponent, h, ref } from 'vue'
+import { computed, defineComponent, Fragment, h, ref } from 'vue'
 import { test, expect, it } from 'vitest'
 import Dropdown from '../lib/components/dropdown/Dropdown.vue'
 import DropdownItem from '../lib/components/dropdown/DropdownItem.vue'
@@ -14,6 +14,41 @@ import {
 	getDropdownContentContainerWidth,
 } from '../lib/components/dropdown/index.ts'
 import DropdownContent from '../lib/components/dropdown/DropdownContent.vue'
+import { EMPTY_DATA_MESSAGE_TEXT } from '../lib/components/empty-data-message'
+
+test('shows the empty message only when the default slot has no content', async () => {
+	const visible = ref(true)
+	const wrapper = mount(Dropdown, {
+		slots: {
+			default: () => visible.value ? h('div', 'Custom content') : null,
+		},
+	})
+
+	await wrapper.find('button').trigger('click')
+	await flushPromises()
+	expect(wrapper.text()).toContain('Custom content')
+	expect(wrapper.text()).not.toContain(EMPTY_DATA_MESSAGE_TEXT)
+
+	visible.value = false
+	await flushPromises()
+	expect(wrapper.text()).toContain(EMPTY_DATA_MESSAGE_TEXT)
+
+	visible.value = true
+	await flushPromises()
+	expect(wrapper.text()).not.toContain(EMPTY_DATA_MESSAGE_TEXT)
+	wrapper.unmount()
+})
+
+test('shows the empty message for an empty fragment', async () => {
+	const wrapper = mount(Dropdown, {
+		slots: { default: () => h(Fragment, []) },
+	})
+
+	await wrapper.find('button').trigger('click')
+	await flushPromises()
+	expect(wrapper.text()).toContain(EMPTY_DATA_MESSAGE_TEXT)
+	wrapper.unmount()
+})
 
 test('should render class', () => {
 	const wrapper = mount(Dropdown, {

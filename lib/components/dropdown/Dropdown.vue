@@ -10,6 +10,10 @@ import {
 	type HTMLAttributes,
 	provide,
 	nextTick,
+	Comment,
+	Fragment,
+	Text,
+	type VNode,
 } from 'vue'
 import { PopoverRoot, PopoverPortal, useForwardPropsEmits } from 'reka-ui'
 import { useEventListener } from '@vueuse/core'
@@ -592,6 +596,21 @@ const selectedItemCount = computed(() => {
 	return props.modelValue.length
 })
 const optionCount = computed(() => options.value.length)
+function hasSlotContent(nodes: VNode[]): boolean {
+	return nodes.some(node => {
+		if (node.type === Comment) return false
+		if (node.type === Text) return Boolean(String(node.children ?? '').trim())
+		if (node.type === Fragment) {
+			return Array.isArray(node.children) && hasSlotContent(node.children as VNode[])
+		}
+		return true
+	})
+}
+
+function hasDefaultSlotContent(): boolean {
+	return hasSlotContent(slots.default?.() ?? [])
+}
+
 const showEmptySearch = computed(() => {
 	return (
 		isSearchable.value &&
@@ -1182,7 +1201,7 @@ defineExpose({
 									>
 										<slot />
 										<slot
-											v-if="showEmptySearch"
+											v-if="showEmptySearch && !hasDefaultSlotContent()"
 											name="empty-search"
 											:query="search"
 										>
@@ -1190,7 +1209,7 @@ defineExpose({
 												{{ EMPTY_DATA_MESSAGE_TEXT }}
 											</p>
 										</slot>
-										<slot v-else-if="showEmpty" name="empty">
+										<slot v-else-if="showEmpty && !hasDefaultSlotContent()" name="empty">
 											<p class="px-4 py-2 text-body-md text-placeholder">
 												{{ EMPTY_DATA_MESSAGE_TEXT }}
 											</p>
