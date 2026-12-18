@@ -127,7 +127,11 @@ const overridenOptions = {
 	},
 	allowedAttributes: {
 		...sanitizeHtml.defaults.allowedAttributes,
-		'*': ['class', 'style'],
+		'*': ['class', 'style', 'dir'],
+		a: [
+			...(sanitizeHtml.defaults.allowedAttributes.a ?? []),
+			'data-attachment',
+		],
 		iframe: [
 			'src',
 			'width',

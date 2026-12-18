@@ -1,56 +1,36 @@
-import { readFileSync } from 'fs'
-import { resolve } from 'path'
-import { describe, it, expect } from 'vitest'
+import { Editor } from '@tiptap/core'
+import { afterEach, describe, expect, it } from 'vitest'
+import { createRichEditorExtensions } from '../lib/components/rich-editor/extensions/rich-editor-extensions'
 
-const editorSource = readFileSync(
-	resolve(__dirname, '../lib/components/rich-editor/RichTextEditor.vue'),
-	'utf-8',
-)
+let editor: Editor | undefined
 
-/**
- * Smoke tests for the header dropdown preview sizes in RichTextEditor.vue.
- *
- * Quill's snow theme sets `font-size` per `data-value` to give a visual
- * preview of the heading size inside the header picker. The editor overrides
- * those defaults to match the design system's heading typography tokens
- * (text-heading-* / text-title-*). Tailwind's postfix important modifier is
- * required because Quill's
- * CSS is loaded dynamically after the component's <style>.
- *
- * These tests lock in the mapping so a refactor doesn't accidentally drop
- * a heading or break the dropdown ↔ editor parity.
- */
-describe('header dropdown preview overrides in RichTextEditor.vue', () => {
-	const map: Array<[string, string, RegExp]> = [
-		['1', 'h1 → text-heading-xl', /data-value="1"[\s\S]*?text-heading-xl!/],
-		['2', 'h2 → text-heading-lg', /data-value="2"[\s\S]*?text-heading-lg!/],
-		['3', 'h3 → text-heading-md', /data-value="3"[\s\S]*?text-heading-md!/],
-		['4', 'h4 → text-heading-sm', /data-value="4"[\s\S]*?text-heading-sm!/],
-		['5', 'h5 → text-title-lg', /data-value="5"[\s\S]*?text-title-lg!/],
-		['6', 'h6 → text-title-md', /data-value="6"[\s\S]*?text-title-md!/],
-	]
+afterEach(() => editor?.destroy())
 
-	for (const [value, label, pattern] of map) {
-		it(`overrides picker-item[data-value="${value}"] (${label})`, () => {
-			expect(editorSource).toMatch(pattern)
-		})
-	}
+describe('RichTextEditor headings', () => {
+	it('supports all six heading levels and semantic HTML', () => {
+		editor = createEditor('<p>Heading</p>')
 
-	it('h1-h3 dropdown items use font-bold', () => {
-		for (const v of ['1', '2', '3']) {
-			const re = new RegExp(
-				`data-value="${v}"[\\s\\S]*?font-bold!`,
-			)
-			expect(editorSource).toMatch(re)
+		for (let level = 1; level <= 6; level++) {
+			editor.commands.setParagraph()
+			editor.commands.toggleHeading({ level: level as 1 | 2 | 3 | 4 | 5 | 6 })
+			expect(editor.getHTML()).toContain(`<h${level}>Heading</h${level}>`)
 		}
 	})
 
-	it('h4-h6 dropdown items use font-semibold', () => {
-		for (const v of ['4', '5', '6']) {
-			const re = new RegExp(
-				`data-value="${v}"[\\s\\S]*?font-semibold!`,
-			)
-			expect(editorSource).toMatch(re)
-		}
+	it('loads legacy Quill alignment and indentation', () => {
+		editor = createEditor('<h2 class="ql-align-right">Title</h2><p class="ql-indent-2">Body</p>')
+
+		expect(editor.getHTML()).toContain('<h2 style="text-align: right;">Title</h2>')
+		expect(editor.getHTML()).toContain('<p style="padding-left: 6em;">Body</p>')
 	})
 })
+
+function createEditor(content: string) {
+	return new Editor({
+		content,
+		extensions: createRichEditorExtensions({
+			placeholder: '',
+			onFiles: () => undefined,
+		}),
+	})
+}

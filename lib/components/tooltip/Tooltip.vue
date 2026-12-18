@@ -74,8 +74,8 @@ if (props.trigger === 'click') {
 <template>
 	<TooltipProvider>
 		<TooltipRoot v-bind="forwarded" :open="isTooltipOpened">
-			<span ref="tooltipRef">
-				<TooltipTrigger as="span" @click="onClick">
+			<span ref="tooltipRef" class="tooltip-trigger-wrapper">
+				<TooltipTrigger as="span" class="tooltip-trigger" @click="onClick">
 					<slot name="trigger" />
 				</TooltipTrigger>
 			</span>

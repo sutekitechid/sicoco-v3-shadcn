@@ -53,6 +53,15 @@ test('useSanitizeHtml preserves Quill paragraph indentation and alignment', () =
 	expect(result).toContain('text-right')
 })
 
+test('useSanitizeHtml preserves Tiptap alignment and attachment metadata', () => {
+	const html = '<p style="text-align: center">Centered</p><p><a data-attachment href="https://example.com/file.pdf">file.pdf</a></p>'
+	const result = useSanitizeHtml(html)
+
+	expect(result).toContain('style="text-align:center"')
+	expect(result).toContain('data-attachment')
+	expect(result).toContain('href="https://example.com/file.pdf"')
+})
+
 test('useSanitizeHtml filters paragraph classes and keeps RTL indentation', () => {
 	const result = useSanitizeHtml('<p class="other ql-direction-rtl ql-indent-2 ql-align-right">Text</p>')
 	expect(result).not.toContain('other')
