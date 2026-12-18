@@ -216,6 +216,14 @@ const pageCount = computed(() => {
 	return Math.ceil(total / perPage)
 })
 
+watch(pageCount, (count): void => {
+	if (Number(computedPage.value) <= count) {
+		return
+	}
+
+	computedPage.value = Math.max(count, 1)
+})
+
 /**
  * Handler function for the `change` event that emits
  * the `change-per-page` event with the selected value
@@ -303,6 +311,7 @@ const paginationLastPageDataTestid = computed(() =>
 		:items-per-page="Number(computedPerPage)"
 		class="flex w-full flex-col items-center gap-3 desktop:flex-row desktop:flex-wrap desktop:justify-between"
 		:class="shouldCenterPagination ? '@max-[53.125rem]:justify-center' : ''"
+		@update:page="computedPage = $event"
 	>
 		<ItemsPerPage
 			v-if="shouldShowPerPage"

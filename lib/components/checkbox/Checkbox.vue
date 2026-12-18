@@ -30,7 +30,11 @@ import {
 	determineModelValue,
 } from '.'
 
-import { CheckboxRoot, useForwardPropsEmits } from 'reka-ui'
+import {
+	CheckboxRoot,
+	type AcceptableValue,
+	useForwardPropsEmits,
+} from 'reka-ui'
 
 /**
  * Define props for the Checkbox component with default values.
@@ -93,6 +97,14 @@ const checked = computed(() => {
 	return isChecked(props.value, props.modelValue)
 })
 
+const rekaValue = computed<AcceptableValue | undefined>(() => {
+	if (typeof props.value === 'boolean' || Array.isArray(props.value)) {
+		return String(props.value)
+	}
+
+	return props.value as AcceptableValue | undefined
+})
+
 const checkboxInput = ref<{ $el: HTMLElement } | null>(null)
 
 function click() {
@@ -140,7 +152,7 @@ defineExpose({
 				)
 			"
 			:model-value="indeterminate ? 'indeterminate' : checked"
-			:value="String(props.value)"
+			:value="rekaValue"
 			@update:model-value="onUpdateChecked"
 		>
 			<slot name="trigger" />

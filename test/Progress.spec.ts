@@ -1,6 +1,5 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, test } from 'vitest'
-import { nextTick } from 'vue'
 import Progress from '../lib/components/progress/Progress.vue'
 
 describe('Progress', () => {
@@ -118,7 +117,7 @@ describe('Progress', () => {
 		})
 
 		expect(wrapper.find('[data-cy="progress-tooltip-test-tooltip-trigger"]').exists()).toBe(true)
-		await nextTick()
+		await flushPromises()
 
 		const tooltipContent = document.body.querySelector('[data-cy="progress-tooltip-test-tooltip"]')
 		expect(tooltipContent).not.toBeNull()
@@ -138,7 +137,7 @@ describe('Progress', () => {
 		})
 
 		await wrapper.setProps({ modelValue: 45.7 })
-		await nextTick()
+		await flushPromises()
 
 		const tooltipContent = document.body.querySelector('[data-cy="progress-tooltip-update-test-tooltip"]')
 		expect(tooltipContent).not.toBeNull()

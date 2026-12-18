@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { test, expect } from 'vitest'
 import { RangeCalendar } from '../lib/components/range-calendar'
 import DatePicker from '../lib/components/date-picker/DatePicker.vue'
@@ -256,7 +256,7 @@ test('clicking a new date after a complete range starts a new range via DatePick
 	})
 
 	await wrapper.find('[data-cy="datepicker-reset-test-calendar-icon"]').trigger('click')
-	await wrapper.vm.$nextTick()
+	await flushPromises()
 
 	const rangeCalendar = wrapper.findComponent(RangeCalendar)
 	expect(rangeCalendar.exists()).toBe(true)
