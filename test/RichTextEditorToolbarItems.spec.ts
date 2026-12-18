@@ -6,16 +6,16 @@ describe('RichTextEditor.vue - toolbarItems prop', () => {
 	it('renders all toolbar items when toolbarItems is not provided', () => {
 		const wrapper = mount(RichTextEditor)
 
-		expect(wrapper.find('.ql-bold').exists()).toBe(true)
-		expect(wrapper.find('.ql-italic').exists()).toBe(true)
-		expect(wrapper.find('.ql-underline').exists()).toBe(true)
-		expect(wrapper.find('.ql-strike').exists()).toBe(true)
-		expect(wrapper.find('.ql-link').exists()).toBe(true)
-		expect(wrapper.find('.ql-clean').exists()).toBe(true)
-		expect(wrapper.find('.ql-blockquote').exists()).toBe(true)
-		expect(wrapper.find('.ql-code-block').exists()).toBe(true)
-		expect(wrapper.find('.ql-undo').exists()).toBe(true)
-		expect(wrapper.find('.ql-redo').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="bold"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="italic"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="underline"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="strike"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="link"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="clean"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="blockquote"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="code-block"]').exists()).toBe(true)
+		expect(wrapper.find('.rich-editor-undo').exists()).toBe(true)
+		expect(wrapper.find('.rich-editor-redo').exists()).toBe(true)
 	})
 
 	it('renders all toolbar items when toolbarItems is an empty array', () => {
@@ -23,14 +23,14 @@ describe('RichTextEditor.vue - toolbarItems prop', () => {
 			props: { toolbarItems: [] },
 		})
 
-		expect(wrapper.find('.ql-bold').exists()).toBe(true)
-		expect(wrapper.find('.ql-italic').exists()).toBe(true)
-		expect(wrapper.find('.ql-underline').exists()).toBe(true)
-		expect(wrapper.find('.ql-strike').exists()).toBe(true)
-		expect(wrapper.find('.ql-link').exists()).toBe(true)
-		expect(wrapper.find('.ql-clean').exists()).toBe(true)
-		expect(wrapper.find('.ql-blockquote').exists()).toBe(true)
-		expect(wrapper.find('.ql-code-block').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="bold"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="italic"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="underline"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="strike"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="link"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="clean"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="blockquote"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="code-block"]').exists()).toBe(true)
 	})
 
 	it('hides items not in the toolbarItems whitelist', () => {
@@ -38,17 +38,17 @@ describe('RichTextEditor.vue - toolbarItems prop', () => {
 			props: { toolbarItems: ['undo', 'redo', 'bold'] },
 		})
 
-		expect(wrapper.find('.ql-bold').exists()).toBe(true)
-		expect(wrapper.find('.ql-undo').exists()).toBe(true)
-		expect(wrapper.find('.ql-redo').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="bold"]').exists()).toBe(true)
+		expect(wrapper.find('.rich-editor-undo').exists()).toBe(true)
+		expect(wrapper.find('.rich-editor-redo').exists()).toBe(true)
 
-		expect(wrapper.find('.ql-italic').exists()).toBe(false)
-		expect(wrapper.find('.ql-underline').exists()).toBe(false)
-		expect(wrapper.find('.ql-strike').exists()).toBe(false)
-		expect(wrapper.find('.ql-link').exists()).toBe(false)
-		expect(wrapper.find('.ql-clean').exists()).toBe(false)
-		expect(wrapper.find('.ql-blockquote').exists()).toBe(false)
-		expect(wrapper.find('.ql-code-block').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="italic"]').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="underline"]').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="strike"]').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="link"]').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="clean"]').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="blockquote"]').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="code-block"]').exists()).toBe(false)
 	})
 
 	it('handles a single item whitelist', () => {
@@ -56,23 +56,23 @@ describe('RichTextEditor.vue - toolbarItems prop', () => {
 			props: { toolbarItems: ['bold'] },
 		})
 
-		expect(wrapper.find('.ql-bold').exists()).toBe(true)
-		expect(wrapper.find('.ql-italic').exists()).toBe(false)
-		expect(wrapper.find('.ql-undo').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="bold"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="italic"]').exists()).toBe(false)
+		expect(wrapper.find('.rich-editor-undo').exists()).toBe(false)
 	})
 
 	it('toggles subscript and superscript independently', () => {
 		const wrapperSub = mount(RichTextEditor, {
 			props: { toolbarItems: ['subscript'] },
 		})
-		expect(wrapperSub.find('button.ql-script[value="sub"]').exists()).toBe(true)
-		expect(wrapperSub.find('button.ql-script[value="super"]').exists()).toBe(false)
+		expect(wrapperSub.find('[data-toolbar-item="subscript"]').exists()).toBe(true)
+		expect(wrapperSub.find('[data-toolbar-item="superscript"]').exists()).toBe(false)
 
 		const wrapperSuper = mount(RichTextEditor, {
 			props: { toolbarItems: ['superscript'] },
 		})
-		expect(wrapperSuper.find('button.ql-script[value="sub"]').exists()).toBe(false)
-		expect(wrapperSuper.find('button.ql-script[value="super"]').exists()).toBe(true)
+		expect(wrapperSuper.find('[data-toolbar-item="subscript"]').exists()).toBe(false)
+		expect(wrapperSuper.find('[data-toolbar-item="superscript"]').exists()).toBe(true)
 	})
 
 	it('toggles ordered and bullet list independently', () => {
@@ -80,8 +80,8 @@ describe('RichTextEditor.vue - toolbarItems prop', () => {
 			props: { toolbarItems: ['list-ordered'] },
 		})
 
-		expect(wrapper.find('button.ql-list[value="ordered"]').exists()).toBe(true)
-		expect(wrapper.find('button.ql-list[value="bullet"]').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="list-ordered"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="list-bullet"]').exists()).toBe(false)
 	})
 
 	it('controls attachment items individually even when attachmentsToolbar is false', () => {
@@ -91,9 +91,17 @@ describe('RichTextEditor.vue - toolbarItems prop', () => {
 			},
 		})
 
-		expect(wrapper.find('.ql-image').exists()).toBe(true)
-		expect(wrapper.find('.ql-video').exists()).toBe(false)
-		expect(wrapper.find('.ql-attachment').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="image"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="video"]').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="attachment"]').exists()).toBe(false)
+	})
+
+	it('uses an available icon font glyph for video', () => {
+		const wrapper = mount(RichTextEditor, {
+			props: { toolbarItems: ['video'] },
+		})
+
+		expect(wrapper.get('[data-toolbar-item="video"]').classes()).toContain('si-video')
 	})
 
 	it('reactive: updates visibility when toolbarItems prop changes', async () => {
@@ -101,12 +109,12 @@ describe('RichTextEditor.vue - toolbarItems prop', () => {
 			props: { toolbarItems: ['bold'] },
 		})
 
-		expect(wrapper.find('.ql-bold').exists()).toBe(true)
-		expect(wrapper.find('.ql-italic').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="bold"]').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="italic"]').exists()).toBe(false)
 
 		await wrapper.setProps({ toolbarItems: ['italic'] })
 
-		expect(wrapper.find('.ql-bold').exists()).toBe(false)
-		expect(wrapper.find('.ql-italic').exists()).toBe(true)
+		expect(wrapper.find('[data-toolbar-item="bold"]').exists()).toBe(false)
+		expect(wrapper.find('[data-toolbar-item="italic"]').exists()).toBe(true)
 	})
 })

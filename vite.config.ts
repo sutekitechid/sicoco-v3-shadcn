@@ -49,7 +49,6 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@': resolve(import.meta.dirname, './lib'),
-			Quill: 'quill',
 		},
 	},
 	build: {

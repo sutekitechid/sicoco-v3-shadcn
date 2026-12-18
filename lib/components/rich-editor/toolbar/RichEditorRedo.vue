@@ -1,63 +1,26 @@
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from 'vue'
+import type { Editor } from '@tiptap/vue-3'
 import Tooltip from '../../tooltip/Tooltip.vue'
 import TooltipContent from '../../tooltip/TooltipContent.vue'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type QuillInstance = any
-
 const props = defineProps<{
-	quill: QuillInstance | null
+	editor?: Editor
+	disabled?: boolean
 }>()
 
-const canRedo = ref(false)
-let handler: (() => void) | null = null
-
-function readCanRedo() {
-	const history = props.quill?.getModule?.('history') as
-		| { stack: { redo: unknown[] } }
-		| undefined
-	if (history) {
-		canRedo.value = history.stack.redo.length > 0
-	}
-}
-
 function redo() {
-	props.quill?.getModule?.('history')?.redo()
-	readCanRedo()
+	props.editor?.chain().focus().redo().run()
 }
-
-watch(
-	() => props.quill,
-	(newQuill, oldQuill) => {
-		if (oldQuill && handler) {
-			oldQuill.off?.('text-change', handler)
-		}
-		if (newQuill) {
-			handler = () => readCanRedo()
-			newQuill.on?.('text-change', handler)
-			readCanRedo()
-		}
-	},
-	{ immediate: true }
-)
-
-onUnmounted(() => {
-	if (props.quill && handler) {
-		props.quill.off?.('text-change', handler)
-	}
-})
 </script>
 
 <template>
-	<div>
+	<div class="rich-editor-toolbar-control">
 		<Tooltip trigger="hover">
 			<template #trigger>
 				<button
 					type="button"
-					class="ql-redo text-title-sm"
-					:class="{ 'opacity-50 cursor-not-allowed': !canRedo }"
-					:disabled="!canRedo"
+					class="rich-editor-redo text-title-sm"
+					:disabled="disabled || !editor?.can().redo()"
 					@click="redo"
 				>
 					<i class="si-rt-redo" />

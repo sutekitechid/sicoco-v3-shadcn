@@ -1,129 +1,72 @@
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
+import type { Editor } from '@tiptap/vue-3'
 import { Dropdown } from '../../dropdown'
 import Tooltip from '../../tooltip/Tooltip.vue'
 import TooltipContent from '../../tooltip/TooltipContent.vue'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type QuillInstance = any
-
 const props = defineProps<{
-	quill: QuillInstance | null
+	editor?: Editor
 	disabled?: boolean
 }>()
 
-type Alignment = '' | 'center' | 'right' | 'justify'
-const currentAlignment = ref<Alignment>('')
+type Alignment = 'left' | 'center' | 'right' | 'justify'
 
 const dropdownRef = ref<InstanceType<typeof Dropdown> | null>(null)
-
 const iconMap: Record<Alignment, string> = {
-	'': 'si-rt-text-align-left',
+	left: 'si-rt-text-align-left',
 	center: 'si-rt-text-align-center',
 	right: 'si-rt-text-align-right',
 	justify: 'si-rt-text-align-justify',
 }
-
-const options: {
-	value: Alignment
-	label: string
-	icon: string
-	shortcut: string
-}[] = [
-	{ value: '', label: 'Align Left', icon: iconMap[''], shortcut: 'Ctrl+Shift+L' },
-	{
-		value: 'center',
-		label: 'Align Center',
-		icon: iconMap.center,
-		shortcut: 'Ctrl+Shift+E',
-	},
-	{
-		value: 'right',
-		label: 'Align Right',
-		icon: iconMap.right,
-		shortcut: 'Ctrl+Shift+R',
-	},
-	{
-		value: 'justify',
-		label: 'Justify',
-		icon: iconMap.justify,
-		shortcut: 'Ctrl+Shift+J',
-	},
+const options: { value: Alignment; label: string; shortcut: string }[] = [
+	{ value: 'left', label: 'Align Left', shortcut: 'Ctrl+Shift+L' },
+	{ value: 'center', label: 'Align Center', shortcut: 'Ctrl+Shift+E' },
+	{ value: 'right', label: 'Align Right', shortcut: 'Ctrl+Shift+R' },
+	{ value: 'justify', label: 'Justify', shortcut: 'Ctrl+Shift+J' },
 ]
+const currentAlignment = computed<Alignment>(() => {
+	if (props.editor?.isActive({ textAlign: 'center' })) return 'center'
+	if (props.editor?.isActive({ textAlign: 'right' })) return 'right'
+	if (props.editor?.isActive({ textAlign: 'justify' })) return 'justify'
+	return 'left'
+})
 
 function handleSelect(value: Alignment) {
-	props.quill?.format?.('align', value || false, 'user')
-	currentAlignment.value = value
+	props.editor?.chain().focus().setTextAlign(value).run()
 	dropdownRef.value?.closeDropdown?.()
-	props.quill?.focus?.()
 }
-
-let selectionHandler: ((range: unknown) => void) | null = null
-
-watch(
-	() => props.quill,
-	(newQuill, oldQuill) => {
-		if (oldQuill && selectionHandler) {
-			oldQuill.off?.('selection-change', selectionHandler)
-		}
-		if (newQuill) {
-			selectionHandler = (range: unknown) => {
-				if (!range) {
-					currentAlignment.value = ''
-					return
-				}
-				const format = newQuill.getFormat?.(range) as
-					| { align?: Alignment }
-					| undefined
-				currentAlignment.value = format?.align ?? ''
-			}
-			newQuill.on?.('selection-change', selectionHandler)
-		}
-	},
-	{ immediate: true }
-)
-
-onUnmounted(() => {
-	if (props.quill && selectionHandler) {
-		props.quill.off?.('selection-change', selectionHandler)
-	}
-})
 </script>
 
 <template>
-	<Dropdown ref="dropdownRef" v-model="currentAlignment" :disabled="disabled">
+	<div class="rich-editor-toolbar-control">
+		<Dropdown ref="dropdownRef" :model-value="currentAlignment" :disabled="disabled">
 		<template #trigger>
 			<Tooltip trigger="hover">
 				<template #trigger>
-					<div class="ql-align flex items-center">
-						<i :class="[iconMap[currentAlignment]]" />
+					<div class="rich-editor-alignment flex items-center">
+						<i :class="iconMap[currentAlignment]" />
 						<i class="si-heroicon-outline-chevron-down text-label-sm"></i>
 					</div>
 				</template>
 				<TooltipContent variant="black">Text Alignment</TooltipContent>
 			</Tooltip>
 		</template>
-
 		<div class="flex gap-1 p-1">
-			<Tooltip
-				v-for="opt in options"
-				:key="opt.value || 'left'"
-				trigger="hover"
-			>
+			<Tooltip v-for="option in options" :key="option.value" trigger="hover">
 				<template #trigger>
 					<button
 						type="button"
 						class="p-1.5 rounded-sm hover:bg-neutral-100"
-						:class="{ 'bg-neutral-200': currentAlignment === opt.value }"
-						@click="handleSelect(opt.value)"
+						:class="{ 'bg-neutral-200': currentAlignment === option.value }"
+						@click="handleSelect(option.value)"
 					>
-						<i :class="opt.icon" />
+						<i :class="iconMap[option.value]" />
 					</button>
 				</template>
-				<TooltipContent variant="black"
-					>{{ opt.label }} ({{ opt.shortcut }})</TooltipContent
-				>
+				<TooltipContent variant="black">{{ option.label }} ({{ option.shortcut }})</TooltipContent>
 			</Tooltip>
 		</div>
-	</Dropdown>
+		</Dropdown>
+	</div>
 </template>

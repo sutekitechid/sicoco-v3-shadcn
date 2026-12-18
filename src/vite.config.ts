@@ -15,7 +15,6 @@ export default defineConfig(({ mode }) => ({
 	resolve: {
 		alias: {
 			'@': resolve(__dirname, '../lib'),
-			Quill: 'quill',
 		},
 	},
 }))

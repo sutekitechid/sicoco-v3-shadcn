@@ -2,13 +2,8 @@ import { mount } from '@vue/test-utils'
 import { describe, it, expect } from 'vitest'
 import RichEditorAlignment from '../lib/components/rich-editor/toolbar/RichEditorAlignment.vue'
 
-const stubQuill = {
-	getModule: () => ({}),
-	getSelection: () => null,
-	format: () => undefined,
-	on: () => undefined,
-	off: () => undefined,
-	focus: () => undefined,
+const stubEditor = {
+	isActive: () => false,
 }
 
 const globalStubs = {
@@ -29,7 +24,8 @@ const globalStubs = {
 describe('RichEditorAlignment.vue - per-option shortcut tooltips', () => {
 	it('renders four alignment options', () => {
 		const wrapper = mount(RichEditorAlignment, {
-			props: { quill: stubQuill },
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			props: { editor: stubEditor as any },
 			global: { stubs: globalStubs },
 		})
 
@@ -39,7 +35,8 @@ describe('RichEditorAlignment.vue - per-option shortcut tooltips', () => {
 
 	it('includes Ctrl+Shift+L hint for align left', () => {
 		const wrapper = mount(RichEditorAlignment, {
-			props: { quill: stubQuill },
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			props: { editor: stubEditor as any },
 			global: { stubs: globalStubs },
 		})
 
@@ -48,7 +45,8 @@ describe('RichEditorAlignment.vue - per-option shortcut tooltips', () => {
 
 	it('includes Ctrl+Shift+E hint for align center', () => {
 		const wrapper = mount(RichEditorAlignment, {
-			props: { quill: stubQuill },
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			props: { editor: stubEditor as any },
 			global: { stubs: globalStubs },
 		})
 
@@ -57,7 +55,8 @@ describe('RichEditorAlignment.vue - per-option shortcut tooltips', () => {
 
 	it('includes Ctrl+Shift+R hint for align right', () => {
 		const wrapper = mount(RichEditorAlignment, {
-			props: { quill: stubQuill },
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			props: { editor: stubEditor as any },
 			global: { stubs: globalStubs },
 		})
 
@@ -66,7 +65,8 @@ describe('RichEditorAlignment.vue - per-option shortcut tooltips', () => {
 
 	it('includes Ctrl+Shift+J hint for justify', () => {
 		const wrapper = mount(RichEditorAlignment, {
-			props: { quill: stubQuill },
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			props: { editor: stubEditor as any },
 			global: { stubs: globalStubs },
 		})
 

@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { nextTick, onUnmounted, ref, watch, type ComponentPublicInstance } from 'vue'
+import type { Editor } from '@tiptap/vue-3'
 import { Dropdown } from '../../dropdown'
 import Tooltip from '../../tooltip/Tooltip.vue'
 import TooltipContent from '../../tooltip/TooltipContent.vue'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type QuillInstance = any
-
 const props = defineProps<{
-	quill: QuillInstance | null
+	editor?: Editor
 	disabled?: boolean
 }>()
 
@@ -250,10 +248,10 @@ function setScrollContainerRef(el: Element | ComponentPublicInstance | null) {
 }
 
 function handleSelect(value: string) {
-	props.quill?.format?.('color', value || false, 'user')
+	if (value) props.editor?.chain().focus().setColor(value).run()
+	else props.editor?.chain().focus().unsetColor().run()
 	currentColor.value = value
 	dropdownRef.value?.closeDropdown?.()
-	props.quill?.focus?.()
 }
 
 function handleCustomColor(event: Event) {
@@ -264,26 +262,22 @@ function handleCustomColor(event: Event) {
 	handleSelect(value)
 }
 
-let selectionHandler: ((range: unknown) => void) | null = null
+let selectionHandler: (() => void) | null = null
 
 watch(
-	() => props.quill,
-	(newQuill, oldQuill) => {
-		if (oldQuill && selectionHandler) {
-			oldQuill.off?.('selection-change', selectionHandler)
+	() => props.editor,
+	(newEditor, oldEditor) => {
+		if (oldEditor && selectionHandler) {
+			oldEditor.off('selectionUpdate', selectionHandler)
+			oldEditor.off('transaction', selectionHandler)
 		}
-		if (newQuill) {
-			selectionHandler = (range: unknown) => {
-				if (!range) {
-					currentColor.value = ''
-					return
-				}
-				const format = newQuill.getFormat?.(range) as
-					| { color?: string }
-					| undefined
-				currentColor.value = format?.color ?? ''
+		if (newEditor) {
+			selectionHandler = () => {
+				currentColor.value = newEditor.getAttributes('textStyle').color ?? ''
 			}
-			newQuill.on?.('selection-change', selectionHandler)
+			newEditor.on('selectionUpdate', selectionHandler)
+			newEditor.on('transaction', selectionHandler)
+			selectionHandler()
 		}
 	},
 	{ immediate: true },
@@ -303,18 +297,20 @@ if (typeof window !== 'undefined') {
 }
 
 onUnmounted(() => {
-	if (props.quill && selectionHandler) {
-		props.quill.off?.('selection-change', selectionHandler)
+	if (props.editor && selectionHandler) {
+		props.editor.off('selectionUpdate', selectionHandler)
+		props.editor.off('transaction', selectionHandler)
 	}
 })
 </script>
 
 <template>
-	<Dropdown ref="dropdownRef" :disabled="disabled" :scrollable="false">
+	<div class="rich-editor-toolbar-control">
+		<Dropdown ref="dropdownRef" :disabled="disabled" :scrollable="false">
 		<template #trigger>
 			<Tooltip trigger="hover">
 				<template #trigger>
-					<div class="ql-color flex items-center relative">
+					<div class="rich-editor-color flex items-center relative">
 						<i class="si-rt-text-color text-title-sm"></i>
 						<div
 							class="h-1 w-4 rounded-full absolute ml-0.5 -mb-3 bg-neutral-950 dark:bg-neutral-500"
@@ -329,10 +325,10 @@ onUnmounted(() => {
 
 		<div
 			:ref="setScrollContainerRef"
-			class="p-2 w-64 max-h-80 overflow-y-auto flex flex-col gap-2"
+			class="p-2 w-64 max-h-80 overflow-y-auto flex flex-col gap-4"
 		>
 			<label class="border-t border-neutral-200 pt-2 block cursor-pointer" @click.stop>
-				<div class="text-[10px] uppercase tracking-wide text-neutral-600 mb-1">
+				<div class="text-[10px] uppercase tracking-wide text-neutral-600 mb-2">
 					Custom Color
 				</div>
 				<div class="flex items-center gap-2">
@@ -396,5 +392,6 @@ onUnmounted(() => {
 				</div>
 			</div>
 		</div>
-	</Dropdown>
+		</Dropdown>
+	</div>
 </template>
