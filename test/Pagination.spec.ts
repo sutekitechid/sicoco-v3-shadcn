@@ -54,6 +54,21 @@ test('renders correct active page', async () => {
     expect(wrapper.find('[data-selected="true"][data-type="page"]').text()).toBe('2')
 })
 
+test('clamps the current page when the page count shrinks', async () => {
+	const wrapper = mount(Pagination, {
+		props: {
+			total: 100,
+			perPage: 10,
+			page: 10,
+			visibleItems: [],
+		},
+	})
+
+	await wrapper.setProps({ total: 50 })
+
+	expect(wrapper.emitted('update:page')).toContainEqual([5])
+})
+
 /* TEST CASE: check if page input is hidden if the total data fits on one page
  */
 test('page input is hidden if total data is less than or equal to items per page', async () => {

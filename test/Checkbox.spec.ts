@@ -8,6 +8,7 @@ import {
 	CheckboxGroup,
 } from '../lib/components/checkbox'
 import { FormInput } from '../lib/components/form-input'
+import { CheckboxRoot } from 'reka-ui'
 
 test('Checkbox should be visible', () => {
 	const wrapper = mount(Checkbox)
@@ -20,6 +21,24 @@ test('Checkbox should be checked when clicked', async () => {
 	await button.trigger('click')
 	// find button with data-state="checked"
 	expect(wrapper.html()).toContain('data-state="checked"')
+})
+
+
+test('preserves legacy boolean value when forwarding to Reka UI', () => {
+	const wrapper = mount(Checkbox, {
+		props: { value: true },
+	})
+
+	expect(wrapper.findComponent(CheckboxRoot).props('value')).toBe('true')
+})
+
+test('forwards object value without stringifying it', () => {
+	const role = { id: 1, name: 'Admin' }
+	const wrapper = mount(Checkbox, {
+		props: { value: role },
+	})
+
+	expect(wrapper.findComponent(CheckboxRoot).props('value')).toEqual(role)
 })
 
 test('Checkbox should be checked if label is clicked', async () => {

@@ -96,7 +96,6 @@ const props = withDefaults(
 	}>(),
 	{
 		mode: 'single',
-		class: '',
 		modelValue: null,
 		start: null,
 		end: null,
