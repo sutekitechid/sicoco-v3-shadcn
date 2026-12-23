@@ -12,6 +12,52 @@
 			<section
 				class="rounded-lg border border-main bg-white p-5 shadow-sm dark:bg-neutral-100"
 			>
+				<h2 class="text-base font-semibold text-main">Dropdown dalam modal</h2>
+				<p class="mt-1 text-sm text-neutral-500">
+					Buka modal untuk membandingkan lebar dropdown dengan trigger.
+				</p>
+				<Button class="mt-4" @click="isDropdownDialogOpen = true">
+					Buka modal dropdown
+				</Button>
+				<Dialog v-model:open="isDropdownDialogOpen" size="lg">
+					<DialogContent>
+						<DialogHeader>
+							<DialogTitle>Validasi Pengajuan Penggantian Dana &amp; Insentif</DialogTitle>
+						</DialogHeader>
+						<DialogDescription>
+							<div class="space-y-6">
+								<div>
+									<label id="validation-dropdown-label" class="mb-2 block text-sm font-semibold text-main">
+										Validasi Pengajuan Penggantian Dana &amp; Insentif
+									</label>
+									<Dropdown
+										v-model="dialogValidationValue"
+										aria-labelledby="validation-dropdown-label"
+										placeholder="Pilih Validasi Pengajuan Penggantian Dana & Insentif"
+									>
+										<DropdownItem value="Disetujui">Disetujui</DropdownItem>
+										<DropdownItem value="Perlu Revisi">Perlu Revisi</DropdownItem>
+										<DropdownItem value="Tidak Disetujui">Tidak Disetujui</DropdownItem>
+									</Dropdown>
+								</div>
+								<div>
+									<label for="validation-notes" class="mb-2 block text-sm font-semibold text-main">
+										Catatan
+									</label>
+									<Textarea id="validation-notes" v-model="dialogNotes" placeholder="Masukkan catatan" />
+								</div>
+							</div>
+						</DialogDescription>
+						<DialogFooter>
+							<Button outlined @click="isDropdownDialogOpen = false">Tutup</Button>
+						</DialogFooter>
+					</DialogContent>
+				</Dialog>
+			</section>
+
+			<section
+				class="rounded-lg border border-main bg-white p-5 shadow-sm dark:bg-neutral-100"
+			>
 				<h2 class="text-base font-semibold text-main">Konten Kustom</h2>
 				<p class="mt-1 text-sm text-neutral-500">
 					Dropdown dengan konten div tanpa DropdownItem.
@@ -720,6 +766,8 @@ import Dropdown from '@/components/dropdown/Dropdown.vue'
 import DropdownItem from '@/components/dropdown/DropdownItem.vue'
 import Input from '@/components/input/Input.vue'
 import Button from '@/components/button/Button.vue'
+import { Textarea } from '@/components/text-area'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/dialog'
 import { FormInput } from '@/components/form-input'
 import TableEmpty from '@/components/table/TableEmpty.vue'
 import { dropdownUnitsResponse } from './dropdown-units'
@@ -865,6 +913,9 @@ const nestedCoffeeOptions: NestedCoffeeOption[] = [
 const defaultValue = ref('')
 const auditUnitValues = ref<string[]>([LOCKED_AUDIT_UNIT, 'Fakultas Ekonomi'])
 const requiredValue = ref('')
+const isDropdownDialogOpen = ref(false)
+const dialogValidationValue = ref('')
+const dialogNotes = ref('')
 const requiredSubmitResult = ref('')
 const nestedSingleValue = ref('')
 const selectableNestedSingleValue = ref('')
