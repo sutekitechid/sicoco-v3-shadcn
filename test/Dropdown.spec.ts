@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { computed, defineComponent, Fragment, h, ref } from 'vue'
-import { test, expect, it } from 'vitest'
+import { test, expect, it, vi } from 'vitest'
 import Dropdown from '../lib/components/dropdown/Dropdown.vue'
 import DropdownItem from '../lib/components/dropdown/DropdownItem.vue'
 import DropdownSelectedItem from '../lib/components/dropdown/DropdownSelectedItem.vue'
@@ -675,6 +675,24 @@ test('getDropdownContentContainerWidth: constrains content width to a large trig
 	const width = 1000
 	const result = getDropdownContentContainerWidth(width)
 	expect(result).toBe('width: 1000px; max-width: 1000px')
+})
+
+test('uses the unscaled trigger width for dropdown content inside a transformed container', async () => {
+	const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(752)
+	const wrapper = mount(Dropdown, {
+		attrs: { style: 'transform: scale(0.95)' },
+		slots: { default: '<div>Option</div>' },
+	})
+
+	try {
+		await wrapper.find('.dropdown__dropdown-trigger').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('.dropdown__content').attributes('style')).toContain('width: 752px')
+	} finally {
+		wrapper.unmount()
+		width.mockRestore()
+	}
 })
 
 test('shows aggregate label and count for three multiple selections', async () => {

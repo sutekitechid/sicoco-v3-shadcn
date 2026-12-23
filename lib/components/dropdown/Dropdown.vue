@@ -285,7 +285,7 @@ function onSelectNestedParent(parentOption: Option, descendantOptions: Option[])
 function updateDropdownContentContainerWidth() {
 	if (triggerButtonDropdown.value) {
 		dropdownContentContainerSize.value = getDropdownContentContainerWidth(
-			triggerButtonDropdown.value.getBoundingClientRect().width,
+			triggerButtonDropdown.value.offsetWidth,
 		)
 	}
 }
