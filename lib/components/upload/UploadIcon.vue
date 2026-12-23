@@ -1,10 +1,7 @@
 <template>
 	<div>
 		<i
-			:class="[
-				'si-heroicon-solid-arrow-up-tray before:text-heading-lg',
-				disabled ? 'text-placeholder' : 'text-main',
-			]"
+			class="si-heroicon-solid-arrow-up-tray before:text-heading-lg text-placeholder"
 		></i>
 	</div>
 </template>

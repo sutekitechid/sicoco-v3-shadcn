@@ -34,7 +34,7 @@ const props = withDefaults(
 	>(),
 	{
 		zIndex: '50',
-	}
+	},
 )
 
 const emits = defineEmits<DialogContentEmits>()
@@ -54,7 +54,7 @@ const dialogContentSize = inject('dialogContentSize', '')
 const dialogContentPosition = inject('dialogContentPosition', '')
 const showClose = inject<ComputedRef<boolean>>(
 	'dialogShowClose',
-	computed(() => false)
+	computed(() => false),
 )
 
 /**
@@ -83,16 +83,19 @@ const handleInteractOutside = (event: Event) => {
 					'fixed left-1/2 grid w-[calc(100%-3rem)] -translate-x-1/2 overflow-hidden rounded-lg bg-white text-main shadow-2 duration-100 dark:bg-neutral-100 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95  @container',
 					dialogContentSize,
 					dialogContentPosition,
-					props.class
+					props.class,
 				)
 			"
 			@interact-outside="handleInteractOutside"
 			@open-auto-focus.prevent
 		>
-			<DialogClose v-if="showClose" as-child>
+			<DialogClose
+				v-if="showClose"
+				as-child
+			>
 				<Button
 					class="absolute right-4 top-4 z-10"
-					variant="tertiary-primary"
+					variant="tertiary-neutral"
 					size="sm"
 					icon-left="si-heroicon-solid-x-mark"
 					aria-label="Close dialog"
