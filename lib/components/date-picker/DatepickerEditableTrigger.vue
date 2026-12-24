@@ -644,7 +644,7 @@ function attr(suffix: string) {
 				cn(
 					inputVariants({ size, disabled }),
 					props.class,
-					'flex items-center pl-10',
+					'flex items-center overflow-x-auto pl-10 pr-10',
 					datepickerValidationVariants({ invalid: dirty && invalid })
 				)
 			"
@@ -751,9 +751,7 @@ function attr(suffix: string) {
 			@keydown.enter="enterEditMode"
 		>
 			<span
-				:class="
-					isPlaceholder ? 'text-placeholder' : 'text-main dark:text-neutral-500'
-				"
+				:class="cn('min-w-0 truncate', isPlaceholder ? 'text-placeholder' : 'text-main dark:text-neutral-500')"
 			>
 				{{ displayText }}
 			</span>

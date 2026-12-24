@@ -225,6 +225,25 @@
 		</section>
 
 		<section>
+			<h3 class="font-semibold text-lg mb-1">Date Range — Lebar Sempit</h3>
+			<p class="text-sm text-neutral-500 mb-3">
+				Contoh DatePicker range dengan lebar 300 px.
+			</p>
+			<div class="w-[300px] max-w-full">
+				<DatePicker
+					v-model:start="narrowRangeStart"
+					v-model:end="narrowRangeEnd"
+					:date-range="true"
+					data-cy="datepicker-range-narrow"
+				/>
+				<p class="text-xs text-neutral-500 mt-2" data-cy="datepicker-range-narrow-value">
+					start: {{ narrowRangeStart ? formatDate(narrowRangeStart) : 'null' }} — end:
+					{{ narrowRangeEnd ? formatDate(narrowRangeEnd) : 'null' }}
+				</p>
+			</div>
+		</section>
+
+		<section>
 			<h3 class="font-semibold text-lg mb-1">Date Range with Maximum Days</h3>
 			<p class="text-sm text-neutral-500 mb-3">
 				Gabungan <code>:dateRange="true"</code> dengan <code>:maximumDays="10"</code>
@@ -446,6 +465,8 @@ const formatFullDate = ref<any>(new CalendarDate(2024, 8, 17))
 const validatedDate = ref<any>(null)
 const rangeStart = ref<any>(new CalendarDate(2024, 1, 1))
 const rangeEnd = ref<any>(new CalendarDate(2026, 12, 1))
+const narrowRangeStart = ref<any>(new CalendarDate(2024, 1, 1))
+const narrowRangeEnd = ref<any>(new CalendarDate(2026, 12, 1))
 const rangeMaxDaysStart = ref<any>(null)
 const rangeMaxDaysEnd = ref<any>(null)
 const rangeMinDateStart = ref<any>(null)

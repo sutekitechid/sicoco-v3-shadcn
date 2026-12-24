@@ -17,6 +17,30 @@ function enterDate(prefix: string, day: string, month: string, year: string) {
 }
 
 describe('DatePicker', () => {
+	it('keeps the clear button separate from a long selected range', () => {
+		cy.get('[data-cy="datepicker-range-display"]').then(($display) => {
+			$display.parent().css('width', '240px')
+		})
+		cy.get('[data-cy="datepicker-range-display"] span').then(($text) => {
+			cy.get('[data-cy="datepicker-range-clear-button"]').then(($clear) => {
+				expect($text[0].getBoundingClientRect().right).to.be.at.most(
+					$clear[0].getBoundingClientRect().left
+				)
+			})
+		})
+		cy.get('[data-cy="datepicker-range-display"]').click()
+		cy.get('[data-cy="datepicker-range-end-year"]').scrollIntoView().then(($year) => {
+			cy.get('[data-cy="datepicker-range-clear-button"]').then(($clear) => {
+				expect($year[0].getBoundingClientRect().right).to.be.at.most(
+					$clear[0].getBoundingClientRect().left
+				)
+			})
+		})
+		cy.get('[data-cy="datepicker-range-clear-button"]').click()
+		cy.get('[data-cy="datepicker-range-day"]').should('have.value', '')
+		cy.get('[data-cy="datepicker-range-end-year"]').should('have.value', '')
+	})
+
 	it('updates the model after entering a date', () => {
 		cy.get('[data-cy="datepicker-basic-display"]').click()
 
