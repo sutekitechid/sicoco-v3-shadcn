@@ -97,9 +97,12 @@ const handleInteractOutside = (event: Event) => {
 					class="absolute right-4 top-4 z-10"
 					variant="tertiary-neutral"
 					size="sm"
-					icon-left="si-heroicon-solid-x-mark"
 					aria-label="Close dialog"
-				/>
+				>
+					<template #icon-left>
+						<i class="si-heroicon-solid-x-mark text-placeholder"></i>
+					</template>
+				</Button>
 			</DialogClose>
 			<div :class="cn('min-w-0 pt-4 pb-5')">
 				<slot />
