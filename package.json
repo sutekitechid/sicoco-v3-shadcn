@@ -71,7 +71,7 @@
 		"husky": "^9.1.7",
 		"imagekit": "^6.0.0",
 		"lint-staged": "^16.2.7",
-		"serve": "^14.2.5",
+		"serve": "^14.2.8",
 		"start-server-and-test": "^2.1.5",
 		"svg2ttf": "^6.1.0",
 		"svgpath": "^2.6.0",
